@@ -114,7 +114,7 @@ const float RING_GEAR_RATIO = 4;
 const float PID_KP = 100;
 const float PID_KI = 0.00;
 const float PID_KD = 0.0;
-const float PWM_MIN = 6.0;
+const float PWM_MIN = 0.0;
 const float PWM_MAX = 255;
 unsigned long  currentTime = 0;
 unsigned long lastUpdateTime = 0;
@@ -186,10 +186,16 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime) {
 
 // Define a function to run a motor
 void runMotor(Motor& motor, int dirPin, int pwmPin) {
+  // if (motor.pwm > 0) {
+  //   digitalWrite(dirPin, HIGH); // Clockwise rotation
+  // } else {
+  //   digitalWrite(dirPin, LOW); // Counter-clockwise rotation
+  // }
   if (motor.pwm > 0) {
-    digitalWrite(dirPin, HIGH); // Clockwise rotation
+    digitalWrite(dirPin, LOW); // Clockwise rotation
+    Serial.println("");
   } else {
-    digitalWrite(dirPin, LOW); // Counter-clockwise rotation
+    digitalWrite(dirPin, HIGH); // Counter-clockwise rotation
   }
   motor.pwm = abs(motor.pwm);
   motor.pwm = constrain(motor.pwm, PWM_MIN, PWM_MAX);
