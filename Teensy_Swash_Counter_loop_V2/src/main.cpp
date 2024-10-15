@@ -35,9 +35,9 @@ const int UPDATE_INTERVAL = 10000; // 10 seconds
 const float LINES_PER_REVOLUTION = 52.0;
 const float MOTOR_GEAR_RATIO = 174;
 const float RING_GEAR_RATIO = 4;
-const float PID_KP = 100;
+const float PID_KP = 20.0;
 const float PID_KI = 0.00;
-const float PID_KD = 0.0;
+const float PID_KD = 2.0;
 const float PWM_MIN = 0.0;
 const float PWM_MAX = 255;
 unsigned long  currentTime = 0;
@@ -304,9 +304,9 @@ void setup()
 
 void loop()
 {
-  currentTime = millis();
+  currentTime = millis();  // used to keep track of time passed to update the target position.
 
-  motor1.encoderValue = readCounter(CS_PIN_1);
+  motor1.encoderValue = readCounter(CS_PIN_1); 
   long currentTime1 = millis();
   motor2.encoderValue = readCounter(CS_PIN_2);
   long currentTime2 = millis();
