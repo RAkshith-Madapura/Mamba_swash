@@ -28,6 +28,24 @@ float speed2 = 0;
 float speed3 = 0;
 
 // #############################################################################################################################
+// Define constants
+// #############################################################################################################################
+
+const int UPDATE_INTERVAL = 10000; // 10 seconds
+const float LINES_PER_REVOLUTION = 52.0;
+const float MOTOR_GEAR_RATIO = 174;
+const float RING_GEAR_RATIO = 4;
+const float PID_KP = 100;
+const float PID_KI = 0.00;
+const float PID_KD = 0.0;
+const float PWM_MIN = 0.0;
+const float PWM_MAX = 255;
+unsigned long  currentTime = 0;
+unsigned long lastUpdateTime = 0;
+float MaxRPM = 100.0;
+const float MaxPWM = 255.0;
+
+// #############################################################################################################################
 // target positions for each motor which updates after a time interval
 // #############################################################################################################################
 
@@ -102,24 +120,6 @@ int Target_position_Index = 0;  // Keeps track of the current position
 //     {0.0, 0.0, 90.0},   // Position 5 (X)
 //     {0.0, 0.0 ,180.0},
 // };
-
-// #############################################################################################################################
-// Define constants
-// #############################################################################################################################
-
-const int UPDATE_INTERVAL = 10000; // 10 seconds
-const float LINES_PER_REVOLUTION = 52.0;
-const float MOTOR_GEAR_RATIO = 174;
-const float RING_GEAR_RATIO = 4;
-const float PID_KP = 100;
-const float PID_KI = 0.00;
-const float PID_KD = 0.0;
-const float PWM_MIN = 0.0;
-const float PWM_MAX = 255;
-unsigned long  currentTime = 0;
-unsigned long lastUpdateTime = 0;
-float MaxRPM = 100.0;
-const float MaxPWM = 255.0;
 
 // #############################################################################################################################
 // Motor structure
