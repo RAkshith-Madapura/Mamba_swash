@@ -107,11 +107,11 @@ int Target_position_Index = 0;  // Keeps track of the current position
 // Define constants
 // #############################################################################################################################
 
-const int UPDATE_INTERVAL = 10000; // 10 seconds
+const int UPDATE_INTERVAL = 5000; // 10 seconds
 const float LINES_PER_REVOLUTION = 52.0;
 const float MOTOR_GEAR_RATIO = 174;
 const float RING_GEAR_RATIO = 4;
-const float PID_KP = 20.0;
+const float PID_KP = 22.0;
 const float PID_KI = 0.00;
 const float PID_KD = 2.0;
 const float PWM_MIN = 0.0;
