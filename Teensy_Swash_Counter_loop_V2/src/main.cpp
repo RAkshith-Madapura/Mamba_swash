@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <SPI.h>
+#include <EEPROM.h>
 
 // #############################################################################################################################
 // Pin definations for drivers 
@@ -42,8 +43,12 @@ const float PWM_MIN = 0.0;
 const float PWM_MAX = 255;
 unsigned long  currentTime = 0;
 unsigned long lastUpdateTime = 0;
-float MaxRPM = 100.0;
+const float MaxRPM = 100.0;
 const float MaxPWM = 255.0;
+
+float offsetMotor1 = 0.0;
+float offsetMotor2 = 0.0;
+float offsetMotor3 = 0.0;
 
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
@@ -128,6 +133,7 @@ int Target_position_Index = 0;  // Keeps track of the current position
 struct Motor {
   float targetPosition;
   float currentPosition;
+  float lastPostion;
   float error;
   float integral;
   float derivative;
@@ -136,8 +142,10 @@ struct Motor {
   long lastTime;
   long encoderValue; // Added encoderValue member
   float rpm;
+  float offsetMotor;
+  float position_error;
 
-  Motor() : targetPosition(0.0), currentPosition(0.0), error(0.0), integral(0.0), derivative(0.0), pwm(0.0), prevError(0.0), lastTime(0), encoderValue(0), rpm(0) {}
+  Motor() : position_error(0.0), targetPosition(0.0), currentPosition(0.0), lastPostion(0), error(0.0), integral(0.0), derivative(0.0), pwm(0.0), prevError(0.0), lastTime(0), encoderValue(0), rpm(0), offsetMotor(0) {}
 };
 
 // #############################################################################################################################
@@ -176,12 +184,20 @@ SPISettings spiSettings(SPI_CLOCK, MSBFIRST, SPI_MODE0);
 // Define a function to calculate the PID output
 float calculatePID(Motor& motor, float finalPosition, float currentTime) {
   motor.error = finalPosition - motor.currentPosition;
-  motor.integral += motor.error * (currentTime - motor.lastTime) / 1000.0;
-  motor.derivative = (motor.error - motor.prevError) / (currentTime - motor.lastTime);
+  float dt = currentTime - motor.lastTime;
+  motor.position_error = motor.currentPosition - motor.lastPostion;
+  CalculateRPM(motor, dt);
+  motor.integral += motor.error * (dt) / 1000.0;
+  motor.derivative = (motor.error - motor.prevError) / (dt);
   motor.pwm = PID_KP * motor.error + PID_KI * motor.integral + PID_KD * motor.derivative;
   motor.prevError = motor.error;
   motor.lastTime = currentTime;
   return motor.pwm;
+}
+
+void CalculateRPM(Motor& motor, float deltaTime)
+{
+  motor.rpm = motor.position_error * (60000.0 / deltaTime);
 }
 
 // Define a function to run a motor
