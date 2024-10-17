@@ -15,14 +15,14 @@
 // const int pwmPin3 = 9;
 // const int dirPin3 = 8;
 
-const int pwmPin1 = 6;
-const int dirPin1 = 5;
+const int pwmPin1 = 9;
+const int dirPin1 = 10;
 
-const int pwmPin2 = 7;
-const int dirPin2 = 8;
+const int pwmPin2 = 8;
+const int dirPin2 = 7;
 
-const int pwmPin3 = 10;
-const int dirPin3 = 9;
+const int pwmPin3 = 5;
+const int dirPin3 = 6;
 
 float speed1 = 0;
 float speed2 = 0;
@@ -36,9 +36,9 @@ const int UPDATE_INTERVAL = 5000; // 10 seconds
 const float LINES_PER_REVOLUTION = 52.0;
 const float MOTOR_GEAR_RATIO = 174;
 const float RING_GEAR_RATIO = 4;
-const float PID_KP = 22.0;
+const float PID_KP = 20.0;
 const float PID_KI = 0.00;
-const float PID_KD = 2.0;
+const float PID_KD = 1.5;
 const float PWM_MIN = 0.0;
 const float PWM_MAX = 255;
 unsigned long  currentTime = 0;
@@ -370,6 +370,15 @@ void loop()
 
   Serial.print(">PWM 3: ");
   Serial.println(motor3.pwm);
+
+  Serial.print(">RPM of motor 1:");
+  Serial.println(motor1.rpm);
+
+  Serial.print(">RPM of motor 2:");
+  Serial.println(motor2.rpm);
+
+  Serial.print(">RPM of motor 3:");
+  Serial.println(motor3.rpm);
 
   Serial.print(">Target index:");
   Serial.println(Target_position_Index);
