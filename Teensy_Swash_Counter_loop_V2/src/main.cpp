@@ -6,23 +6,23 @@
 // Pin definations for drivers 
 // #############################################################################################################################
 
-const int pwmPin1 = 5;
-const int dirPin1 = 4;
+// const int pwmPin1 = 5;
+// const int dirPin1 = 4;
 
-const int pwmPin2 = 6;
-const int dirPin2 = 7;
+// const int pwmPin2 = 6;
+// const int dirPin2 = 7;
 
-const int pwmPin3 = 9;
-const int dirPin3 = 8;
+// const int pwmPin3 = 9;
+// const int dirPin3 = 8;
 
-// const int pwmPin1 = 6;
-// const int dirPin1 = 5;
+const int pwmPin1 = 6;
+const int dirPin1 = 5;
 
-// const int pwmPin2 = 7;
-// const int dirPin2 = 8;
+const int pwmPin2 = 7;
+const int dirPin2 = 8;
 
-// const int pwmPin3 = 10;
-// const int dirPin3 = 9;
+const int pwmPin3 = 10;
+const int dirPin3 = 9;
 
 float speed1 = 0;
 float speed2 = 0;
@@ -32,7 +32,7 @@ float speed3 = 0;
 // Define constants
 // #############################################################################################################################
 
-const int UPDATE_INTERVAL = 10000; // 10 seconds
+const int UPDATE_INTERVAL = 5000; // 10 seconds
 const float LINES_PER_REVOLUTION = 52.0;
 const float MOTOR_GEAR_RATIO = 174;
 const float RING_GEAR_RATIO = 4;
@@ -160,9 +160,9 @@ Motor motor3;
 // #############################################################################################################################
 
 // Define Chip Select (CS) pins for each LS7366R counter
-const int CS_PIN_1 = 22;  // Counter 1
-const int CS_PIN_2 = 21;  // Counter 2
-const int CS_PIN_3 = 20;  // Counter 3
+const int CS_PIN_1 = 21;  // Counter 1
+const int CS_PIN_2 = 22;  // Counter 2
+const int CS_PIN_3 = 23;  // Counter 3
 
 // Define SPI clock speed (adjust based on your requirements)
 const uint32_t SPI_CLOCK = 15000000;  
