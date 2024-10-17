@@ -187,7 +187,8 @@ void CalculateRPM(Motor& motor, float deltaTime)
 }
 
 // Define a function to calculate the PID output
-float calculatePID(Motor& motor, float finalPosition, float currentTime) {
+float calculatePID(Motor& motor, float finalPosition, float currentTime) 
+{
   motor.error = finalPosition - motor.currentPosition;
   float dt = currentTime - motor.lastTime;
   motor.position_error = motor.currentPosition - motor.lastPostion;
@@ -201,16 +202,13 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime) {
 }
 
 // Define a function to run a motor
-void runMotor(Motor& motor, int dirPin, int pwmPin) {
-  // if (motor.pwm > 0) {
-  //   digitalWrite(dirPin, HIGH); // Clockwise rotation
-  // } else {
-  //   digitalWrite(dirPin, LOW); // Counter-clockwise rotation
-  // }
-  if (motor.pwm > 0) {
+void runMotor(Motor& motor, int dirPin, int pwmPin) 
+{
+  if (motor.pwm > 0) 
+  {
     digitalWrite(dirPin, LOW); // Clockwise rotation
-    Serial.println("");
-  } else {
+  } else 
+  {
     digitalWrite(dirPin, HIGH); // Counter-clockwise rotation
   }
   motor.pwm = abs(motor.pwm);
@@ -227,7 +225,8 @@ void updateMotorPositions(Motor& motor1, Motor& motor2, Motor& motor3)
 }
 
 // Function to initialize a counter (set MDR0 and MDR1)
-void initCounter(int csPin) {
+void initCounter(int csPin) 
+{
   // Select the counter by pulling the CS pin low
   digitalWrite(csPin, LOW);
 
@@ -253,7 +252,8 @@ void initCounter(int csPin) {
 }
 
 // Function to read the current value of the counter
-long readCounter(int csPin) {
+long readCounter(int csPin) 
+{
   long counterValue = 0;
 
   // Select the counter by pulling the CS pin low
@@ -342,9 +342,11 @@ void loop()
   runMotor(motor3, dirPin3, pwmPin3);
 
     // Check if 10 seconds have passed
-  if (currentTime - lastUpdateTime >= UPDATE_INTERVAL) {
+  if (currentTime - lastUpdateTime >= UPDATE_INTERVAL) 
+  {
     Target_position_Index++;
-    if (Target_position_Index >= 6) {
+    if (Target_position_Index >= 6) 
+    {
       Target_position_Index = 0; // Loop back to the first position set
     }
     lastUpdateTime = currentTime; // Reset the last update time
