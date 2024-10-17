@@ -131,21 +131,22 @@ int Target_position_Index = 0;  // Keeps track of the current position
 // #############################################################################################################################
 
 struct Motor {
-  float targetPosition;
+  long encoderValue;
   float currentPosition;
   float lastPostion;
+  float targetPosition;
   float error;
+  float prevError;
+  float position_error;
   float integral;
   float derivative;
   float pwm;
-  float prevError;
   long lastTime;
-  long encoderValue; // Added encoderValue member
   float rpm;
-  float offsetMotor;
-  float position_error;
+  //float offsetMotor;
+  
 
-  Motor() : position_error(0.0), targetPosition(0.0), currentPosition(0.0), lastPostion(0), error(0.0), integral(0.0), derivative(0.0), pwm(0.0), prevError(0.0), lastTime(0), encoderValue(0), rpm(0), offsetMotor(0) {}
+  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0) {}
 };
 
 // #############################################################################################################################
@@ -181,6 +182,11 @@ SPISettings spiSettings(SPI_CLOCK, MSBFIRST, SPI_MODE0);
 // function definations
 // #############################################################################################################################
 
+void CalculateRPM(Motor& motor, float deltaTime)
+{
+  motor.rpm = motor.position_error * (60000.0 / deltaTime);
+}
+
 // Define a function to calculate the PID output
 float calculatePID(Motor& motor, float finalPosition, float currentTime) {
   motor.error = finalPosition - motor.currentPosition;
@@ -193,11 +199,6 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime) {
   motor.prevError = motor.error;
   motor.lastTime = currentTime;
   return motor.pwm;
-}
-
-void CalculateRPM(Motor& motor, float deltaTime)
-{
-  motor.rpm = motor.position_error * (60000.0 / deltaTime);
 }
 
 // Define a function to run a motor
