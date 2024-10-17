@@ -144,7 +144,6 @@ struct Motor {
   long lastTime;
   float rpm;
   //float offsetMotor;
-  
 
   Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0) {}
 };
