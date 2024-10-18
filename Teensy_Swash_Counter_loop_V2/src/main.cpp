@@ -5,23 +5,23 @@
 // Pin definations for drivers 
 // #############################################################################################################################
 
-const int pwmPin1 = 5;
-const int dirPin1 = 4;
+// const int pwmPin1 = 5;
+// const int dirPin1 = 4;
 
-const int pwmPin2 = 6;
-const int dirPin2 = 7;
+// const int pwmPin2 = 6;
+// const int dirPin2 = 7;
 
-const int pwmPin3 = 9;
-const int dirPin3 = 8;
+// const int pwmPin3 = 9;
+// const int dirPin3 = 8;
 
-// const int pwmPin1 = 6;
-// const int dirPin1 = 5;
+const int pwmPin1 = 6;
+const int dirPin1 = 5;
 
-// const int pwmPin2 = 7;
-// const int dirPin2 = 8;
+const int pwmPin2 = 7;
+const int dirPin2 = 8;
 
-// const int pwmPin3 = 10;
-// const int dirPin3 = 9;
+const int pwmPin3 = 10;
+const int dirPin3 = 9;
 
 float speed1 = 0;
 float speed2 = 0;
@@ -111,7 +111,7 @@ const int UPDATE_INTERVAL = 5000; // 10 seconds
 const float LINES_PER_REVOLUTION = 52.0;
 const float MOTOR_GEAR_RATIO = 174;
 const float RING_GEAR_RATIO = 4;
-const float PID_KP = 22.0;
+const float PID_KP = 25.0;
 const float PID_KI = 0.00;
 const float PID_KD = 2.0;
 const float PWM_MIN = 0.0;
@@ -216,21 +216,21 @@ void initCounter(int csPin) {
   digitalWrite(csPin, LOW);
 
   // Begin SPI transaction with the desired settings
-  SPI1.beginTransaction(spiSettings);
+  SPI.beginTransaction(spiSettings);
 
   // Write to MDR0 (configure quadrature mode, etc.)
-  SPI1.transfer(WRITE_MDR0);  // Command to write MDR0
-  SPI1.transfer(0x03);        // Configure for 4x quadrature mode
+  SPI.transfer(WRITE_MDR0);  // Command to write MDR0
+  SPI.transfer(0x03);        // Configure for 4x quadrature mode
 
   // Write to MDR1 (set counter to 32-bit mode)
-  SPI1.transfer(WRITE_MDR1);  // Command to write MDR1
-  SPI1.transfer(0x00);        // 32-bit counter, free-running mode
+  SPI.transfer(WRITE_MDR1);  // Command to write MDR1
+  SPI.transfer(0x00);        // 32-bit counter, free-running mode
 
   // Clear the counter to start from 0
-  SPI1.transfer(CLEAR_COUNTER);  // Clear the counter
+  SPI.transfer(CLEAR_COUNTER);  // Clear the counter
 
   // End the SPI transaction
-  SPI1.endTransaction();
+  SPI.endTransaction();
 
   // Deselect the counter by pulling the CS pin high
   digitalWrite(csPin, HIGH);
@@ -244,18 +244,18 @@ long readCounter(int csPin) {
   digitalWrite(csPin, LOW);
 
   // Begin SPI transaction with the desired settings
-  SPI1.beginTransaction(spiSettings);
+  SPI.beginTransaction(spiSettings);
 
   // Send the read counter command
-  SPI1.transfer(READ_COUNTER);
+  SPI.transfer(READ_COUNTER);
 
   // Read 4 bytes of the counter value (32-bit value)
   for (int i = 0; i < 4; i++) {
-    counterValue = (counterValue << 8) | SPI1.transfer(0x00);
+    counterValue = (counterValue << 8) | SPI.transfer(0x00);
   }
 
   // End the SPI transaction
-  SPI1.endTransaction();
+  SPI.endTransaction();
 
   // Deselect the counter by pulling the CS pin high
   digitalWrite(csPin, HIGH);
@@ -273,7 +273,7 @@ void setup()
   Serial.begin(115200);
   
   // Initialize SPI communication
-  SPI1.begin();
+  SPI.begin();
   
   // Initialize Chip Select pins for each counter
   pinMode(CS_PIN_1, OUTPUT);
