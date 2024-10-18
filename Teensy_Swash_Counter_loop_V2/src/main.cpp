@@ -152,9 +152,9 @@ Motor motor3;
 // #############################################################################################################################
 
 // Define Chip Select (CS) pins for each LS7366R counter
-const int CS_PIN_1 = 22;  // Counter 1
-const int CS_PIN_2 = 21;  // Counter 2
-const int CS_PIN_3 = 20;  // Counter 3
+const int CS_PIN_1 = 21;  // Counter 1
+const int CS_PIN_2 = 22;  // Counter 2
+const int CS_PIN_3 = 23;  // Counter 3
 
 // Define SPI clock speed (adjust based on your requirements)
 const uint32_t SPI_CLOCK = 15000000;  
