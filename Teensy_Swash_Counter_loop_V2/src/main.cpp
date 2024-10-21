@@ -45,6 +45,7 @@ unsigned long  currentTime = 0;
 unsigned long lastUpdateTime = 0;
 const float MaxRPM = 100.0;
 const float MaxPWM = 255.0;
+const int Number_of_positions = 10;
 
 float offsetMotor1 = 0.0;
 float offsetMotor2 = 0.0;
@@ -54,14 +55,14 @@ float offsetMotor3 = 0.0;
 // target positions for each motor which updates after a time interval
 // #############################################################################################################################
 
-float Target_positions[6][3] = {
-    {0.0, 0.0, 0.0},         // Position 1 (A)
-    {0.0, -180.0, 180.0},    // Position 2 (B)
-    {90.0, -180.0, 90.0},    // Position 3 (C)
-    {180.0, -180.0, 0.0},    // Position 4 (D)
-    {270.0, -180.0, -90.0},  // Position 5 (X)
-    {0.0, -180.0 ,180.0},
-};
+// float Target_positions[6][3] = {
+//     {0.0, 0.0, 0.0},         // Position 1 (A)
+//     {0.0, -180.0, 180.0},    // Position 2 (B)
+//     {90.0, -180.0, 90.0},    // Position 3 (C)
+//     {180.0, -180.0, 0.0},    // Position 4 (D)
+//     {270.0, -180.0, -90.0},  // Position 5 (X)
+//     {0.0, -180.0 ,180.0},
+// };
 
 int Target_position_Index = 0;  // Keeps track of the current position
 
@@ -125,6 +126,20 @@ int Target_position_Index = 0;  // Keeps track of the current position
 //     {0.0, 0.0, 90.0},   // Position 5 (X)
 //     {0.0, 0.0 ,180.0},
 // };
+
+
+float Target_positions[10][3] = {
+    {0.0, 0.0, 0.0},         // Position 1 (A)
+    {0.0, -180.0, 180.0},    // Position 2 (B)
+    {90.0, -180.0, 90.0},    // Position 3 (C)
+    {180.0, -180.0, 0.0},    // Position 4 (D)
+    {270.0, -180.0, -90.0},  // Position 5 (X)
+    {360.0, -180.0, -180.0},
+    {270.0, -180.0, -90.0},
+    {180.0, -180.0, 0.0}, 
+    {90.0, -180.0, 90.0},
+    {0.0, -180.0 ,180.0},
+};
 
 // #############################################################################################################################
 // Motor structure
@@ -345,7 +360,7 @@ void loop()
   if (currentTime - lastUpdateTime >= UPDATE_INTERVAL) 
   {
     Target_position_Index++;
-    if (Target_position_Index >= 6) 
+    if (Target_position_Index >= Number_of_positions) 
     {
       Target_position_Index = 0; // Loop back to the first position set
     }
@@ -371,14 +386,14 @@ void loop()
   Serial.print(">PWM 3: ");
   Serial.println(motor3.pwm);
 
-  Serial.print(">RPM of motor 1:");
-  Serial.println(motor1.rpm);
+  // Serial.print(">RPM of motor 1:");
+  // Serial.println(motor1.rpm);
 
-  Serial.print(">RPM of motor 2:");
-  Serial.println(motor2.rpm);
+  // Serial.print(">RPM of motor 2:");
+  // Serial.println(motor2.rpm);
 
-  Serial.print(">RPM of motor 3:");
-  Serial.println(motor3.rpm);
+  // Serial.print(">RPM of motor 3:");
+  // Serial.println(motor3.rpm);
 
   Serial.print(">Target index:");
   Serial.println(Target_position_Index);
