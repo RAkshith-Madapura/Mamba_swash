@@ -37,20 +37,20 @@ const float LINES_PER_REVOLUTION = 52.0;  //  do not change
 const float MOTOR_GEAR_RATIO = 174;       //  do not change
 const float RING_GEAR_RATIO = 4;          //  do not change
 
-const float PID_KP1 = 15.0;
+const float PID_KP1 = 17.0;
 const float PID_KI1 = 0.00;
 const float PID_KD1 = 1.5;
 
-const float PID_KP2 = 15.0;
+const float PID_KP2 = 25.0;
 const float PID_KI2 = 0.00;
 const float PID_KD2 =  1.5;
 
-const float PID_KP3 = 15.0;
+const float PID_KP3 = 17.0;
 const float PID_KI3 = 0.00;
 const float PID_KD3 = 1.5;
 
 const float PWM_MIN = 0.0;
-const float PWM_MAX = 255;
+const float PWM_MAX = 200;
 
 unsigned long  currentTime = 0;
 unsigned long lastUpdateTime = 0;
@@ -416,23 +416,23 @@ void loop()
   Serial.print(">motor 3: ");
   Serial.println(motor3.currentPosition);
 
-  // Serial.print(">PWM 1: ");
-  // Serial.println(motor1.pwm);
+  Serial.print(">PWM 1: ");
+  Serial.println(motor1.pwm);
 
-  // Serial.print(">PWM 2: ");
-  // Serial.println(motor2.pwm);
+  Serial.print(">PWM 2: ");
+  Serial.println(motor2.pwm);
 
-  // Serial.print(">PWM 3: ");
-  // Serial.println(motor3.pwm);
+  Serial.print(">PWM 3: ");
+  Serial.println(motor3.pwm);
 
-  Serial.print(">motor 1 deltap: ");
-  Serial.println(motor1.deltaP);
+  // Serial.print(">motor 1 deltap: ");
+  // Serial.println(motor1.deltaP);
 
-  Serial.print(">motor 2 deltap: ");
-  Serial.println(motor2.deltaP);
+  // Serial.print(">motor 2 deltap: ");
+  // Serial.println(motor2.deltaP);
 
-  Serial.print(">motor 3 deltap: ");
-  Serial.println(motor3.deltaP);
+  // Serial.print(">motor 3 deltap: ");
+  // Serial.println(motor3.deltaP);
 
   // Serial.print(">RPM of motor 1:");
   // Serial.println(motor1.rpm);
