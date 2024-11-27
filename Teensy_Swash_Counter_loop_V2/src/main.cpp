@@ -41,7 +41,7 @@ const float PID_KP1 = 16.0;
 const float PID_KI1 = 0.00;
 const float PID_KD1 = 1.5;
 
-const float PID_KP2 = 25.0;
+const float PID_KP2 = 16.0;
 const float PID_KI2 = 0.00;
 const float PID_KD2 =  1.5;
 
@@ -54,9 +54,6 @@ const float PWM_MAX = 200;
 
 unsigned long  currentTime = 0;
 unsigned long lastUpdateTime = 0;
-
-const float MaxRPM = 100.0;
-const float MaxPWM = 255.0;
 
 const int Number_of_positions = 10;
 int Target_position_Index = 0;  // Keeps track of the current position
@@ -191,9 +188,10 @@ struct Motor {
   float rpm;
   float lastDerivative;
   float deltaP;
-  //float offsetMotor;
+  float max_pwm_Clockwise;
+  float max_pwm_CounterClockwise;
 
-  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0) {}
+  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0) {}
 };
 
 // #############################################################################################################################
@@ -257,15 +255,19 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime, float P
 // Define a function to run a motor
 void runMotor(Motor& motor, int dirPin, int pwmPin) 
 {
+  float maxpwm = 0;
   if (motor.pwm > 0) 
   {
-    digitalWrite(dirPin, LOW); // Clockwise rotation
-  } else 
+    digitalWrite(dirPin, LOW); // motor is Counter-clockwise swash is clockwise
+    maxpwm = motor.max_pwm_Clockwise;
+  } 
+  else 
   {
-    digitalWrite(dirPin, HIGH); // Counter-clockwise rotation
+    digitalWrite(dirPin, HIGH); //motor is clockwise and swash is Counter-clockwise rotation
+    maxpwm = motor.max_pwm_CounterClockwise;
   }
   motor.pwm = abs(motor.pwm);
-  motor.pwm = constrain(motor.pwm, PWM_MIN, PWM_MAX);
+  motor.pwm = constrain(motor.pwm, PWM_MIN, maxpwm);
   analogWrite(pwmPin, motor.pwm);
 }
 
@@ -389,6 +391,15 @@ void setup()
 
 void loop()
 {
+  // defining different max speeds for each motor
+  motor1.max_pwm_Clockwise = 220;
+  motor2.max_pwm_Clockwise = 230;
+  motor3.max_pwm_Clockwise = 200;
+
+  motor1.max_pwm_CounterClockwise = 190;
+  motor2.max_pwm_CounterClockwise = 198;
+  motor3.max_pwm_CounterClockwise = 200;
+
   currentTime = millis();  // used to keep track of time passed to update the target position.
 
   motor1.encoderValue = readCounter(CS_PIN_1, motor1); 
