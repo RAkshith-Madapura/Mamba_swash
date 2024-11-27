@@ -37,7 +37,7 @@ const float LINES_PER_REVOLUTION = 52.0;  //  do not change
 const float MOTOR_GEAR_RATIO = 174;       //  do not change
 const float RING_GEAR_RATIO = 4;          //  do not change
 
-const float PID_KP1 = 17.0;
+const float PID_KP1 = 16.0;
 const float PID_KI1 = 0.00;
 const float PID_KD1 = 1.5;
 
@@ -45,7 +45,7 @@ const float PID_KP2 = 25.0;
 const float PID_KI2 = 0.00;
 const float PID_KD2 =  1.5;
 
-const float PID_KP3 = 17.0;
+const float PID_KP3 = 16.0;
 const float PID_KI3 = 0.00;
 const float PID_KD3 = 1.5;
 
@@ -58,7 +58,7 @@ unsigned long lastUpdateTime = 0;
 const float MaxRPM = 100.0;
 const float MaxPWM = 255.0;
 
-const int Number_of_positions = 6;
+const int Number_of_positions = 10;
 int Target_position_Index = 0;  // Keeps track of the current position
 
 const long PositonRange = 100000;
@@ -73,14 +73,14 @@ long counterValue = 0;
 // target positions for each motor which updates after a time interval
 // #############################################################################################################################
 
-float Target_positions[6][3] = {
-    {0.0, 0.0, 0.0},         // Position 1 (A)
-    {0.0, -180.0, 180.0},    // Position 2 (B)
-    {90.0, -180.0, 90.0},    // Position 3 (C)
-    {180.0, -180.0, 0.0},    // Position 4 (D)
-    {270.0, -180.0, -90.0},  // Position 5 (X)
-    {0.0, -180.0 ,180.0},
-};
+// float Target_positions[6][3] = {
+//     {0.0, 0.0, 0.0},         // Position 1 (A)
+//     {0.0, -180.0, 180.0},    // Position 2 (B)
+//     {90.0, -180.0, 90.0},    // Position 3 (C)
+//     {180.0, -180.0, 0.0},    // Position 4 (D)
+//     {270.0, -180.0, -90.0},  // Position 5 (X)
+//     {0.0, -180.0 ,180.0},
+// };
 
 // // Define the fixed positions for motor 1 and 3
 // float Target_positions[6][3] = {
@@ -144,18 +144,33 @@ float Target_positions[6][3] = {
 // };
 
 
+float Target_positions[10][3] = {
+    {0.0, 0.0, 0.0},         // Position 1 (A)
+    {0.0, -180.0, 180.0},    // Position 2 (B)
+    {90.0, -180.0, 90.0},    // Position 3 (C)
+    {180.0, -180.0, 0.0},    // Position 4 (D)
+    {270.0, -180.0, -90.0},  // Position 5 (X)
+    {360.0, -180.0, -180.0},
+    {270.0, -180.0, -90.0},
+    {180.0, -180.0, 0.0}, 
+    {90.0, -180.0, 90.0},
+    {0.0, -180.0 ,180.0},
+};
+
+
 // float Target_positions[10][3] = {
-//     {0.0, 0.0, 0.0},         // Position 1 (A)
-//     {0.0, -180.0, 180.0},    // Position 2 (B)
-//     {90.0, -180.0, 90.0},    // Position 3 (C)
-//     {180.0, -180.0, 0.0},    // Position 4 (D)
-//     {270.0, -180.0, -90.0},  // Position 5 (X)
-//     {360.0, -180.0, -180.0},
+//     {0.0,      0.0,   0.0},         // Position 1 (A)
+//     {0.0,   -180.0, 180.0},    // Position 2 (B)
+//     {135.0, -180.0,  45.0},    // Position 3 (C)
+//     {150.0, -180.0,  30.0},    // Position 4 (D)
+//     {180.0, -180.0,   0.0},  // Position 5 (X)
+//     {210,  -180.0,  -30.0},
 //     {270.0, -180.0, -90.0},
 //     {180.0, -180.0, 0.0}, 
 //     {90.0, -180.0, 90.0},
 //     {0.0, -180.0 ,180.0},
 // };
+
 
 // #############################################################################################################################
 // Motor structure
