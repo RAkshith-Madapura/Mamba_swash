@@ -37,9 +37,21 @@ const float LINES_PER_REVOLUTION = 52.0;  //  do not change
 const float MOTOR_GEAR_RATIO = 174;       //  do not change
 const float RING_GEAR_RATIO = 4;          //  do not change
 
+// const float PID_KP1 = 16.0;
+// const float PID_KI1 = 0.00;
+// const float PID_KD1 = 1.5;
+
+// const float PID_KP2 = 16.0;
+// const float PID_KI2 = 0.00;
+// const float PID_KD2 =  1.5;
+
+// const float PID_KP3 = 16.0;
+// const float PID_KI3 = 0.00;
+// const float PID_KD3 = 1.5;
+
 const float PID_KP1 = 16.0;
 const float PID_KI1 = 0.00;
-const float PID_KD1 = 1.5;
+const float PID_KD1 = 2;
 
 const float PID_KP2 = 16.0;
 const float PID_KI2 = 0.00;
@@ -55,7 +67,7 @@ const float PWM_MAX = 200;
 unsigned long  currentTime = 0;
 unsigned long lastUpdateTime = 0;
 
-const int Number_of_positions = 10;
+const int Number_of_positions = 6;
 int Target_position_Index = 0;  // Keeps track of the current position
 
 const long PositonRange = 100000;
@@ -79,15 +91,15 @@ long counterValue = 0;
 //     {0.0, -180.0 ,180.0},
 // };
 
-// // Define the fixed positions for motor 1 and 3
-// float Target_positions[6][3] = {
-//     {0.0, 0.0, 0.0},       // Position 1 (A)
-//     {90.0, 0.0, -90.0},    // Position 2 (B)
-//     {180.0, 0.0, -180.0},  // Position 3 (C)
-//     {270.0, 0.0, -270.0},  // Position 4 (D)
-//     {-90.0, 0.0, 90.0},   // Position 5 (X)
-//     {-180.0, 0.0 ,180.0},
-// };
+// Define the fixed positions for motor 1 and 3
+float Target_positions[6][3] = {
+    {0.0, 0.0, 0.0},       // Position 1 (A)
+    {90.0, 0.0, -90.0},    // Position 2 (B)
+    {180.0, 0.0, -180.0},  // Position 3 (C)
+    {270.0, 0.0, -270.0},  // Position 4 (D)
+    {-90.0, 0.0, 90.0},   // Position 5 (X)
+    {-180.0, 0.0 ,180.0},
+};
 
 // // Define the fixed positions for motor 2 and 3
 // float Target_positions[6][3] = {
@@ -141,18 +153,18 @@ long counterValue = 0;
 // };
 
 
-float Target_positions[10][3] = {
-    {0.0, 0.0, 0.0},         // Position 1 (A)
-    {0.0, -180.0, 180.0},    // Position 2 (B)
-    {90.0, -180.0, 90.0},    // Position 3 (C)
-    {180.0, -180.0, 0.0},    // Position 4 (D)
-    {270.0, -180.0, -90.0},  // Position 5 (X)
-    {360.0, -180.0, -180.0},
-    {270.0, -180.0, -90.0},
-    {180.0, -180.0, 0.0}, 
-    {90.0, -180.0, 90.0},
-    {0.0, -180.0 ,180.0},
-};
+// float Target_positions[10][3] = {
+//     {0.0, 0.0, 0.0},         // Position 1 (A)
+//     {0.0, -180.0, 180.0},    // Position 2 (B)
+//     {90.0, -180.0, 90.0},    // Position 3 (C)
+//     {180.0, -180.0, 0.0},    // Position 4 (D)
+//     {270.0, -180.0, -90.0},  // Position 5 (X)
+//     {360.0, -180.0, -180.0},
+//     {270.0, -180.0, -90.0},
+//     {180.0, -180.0, 0.0}, 
+//     {90.0, -180.0, 90.0},
+//     {0.0, -180.0 ,180.0},
+// };
 
 
 // float Target_positions[10][3] = {
@@ -391,14 +403,24 @@ void setup()
 
 void loop()
 {
+  // // defining different max speeds for each motor
+  // motor1.max_pwm_Clockwise = 220;
+  // motor2.max_pwm_Clockwise = 230;
+  // motor3.max_pwm_Clockwise = 200;
+
+  // motor1.max_pwm_CounterClockwise = 190;
+  // motor2.max_pwm_CounterClockwise = 200;
+  // motor3.max_pwm_CounterClockwise = 200;
+
   // defining different max speeds for each motor
-  motor1.max_pwm_Clockwise = 220;
-  motor2.max_pwm_Clockwise = 230;
+  motor1.max_pwm_Clockwise = 200;
+  motor2.max_pwm_Clockwise = 200;
   motor3.max_pwm_Clockwise = 200;
 
-  motor1.max_pwm_CounterClockwise = 190;
-  motor2.max_pwm_CounterClockwise = 198;
+  motor1.max_pwm_CounterClockwise = 200;
+  motor2.max_pwm_CounterClockwise = 200;
   motor3.max_pwm_CounterClockwise = 200;
+
 
   currentTime = millis();  // used to keep track of time passed to update the target position.
 
