@@ -55,7 +55,7 @@ const float PID_KD1 = 2;
 
 const float PID_KP2 = 16.0;
 const float PID_KI2 = 0.00;
-const float PID_KD2 =  1.5;
+const float PID_KD2 =  1.0;
 
 const float PID_KP3 = 16.0;
 const float PID_KI3 = 0.00;
@@ -67,16 +67,12 @@ const float PWM_MAX = 200;
 unsigned long  currentTime = 0;
 unsigned long lastUpdateTime = 0;
 
-const int Number_of_positions = 6;
 int Target_position_Index = 0;  // Keeps track of the current position
 
-const long PositonRange = 100000;
+const long PositonRange = 100000; // this variable is used as a threshold to remove noise 
 
-long counterValue = 0;
-
-// float offsetMotor1 = 0.0;
-// float offsetMotor2 = 0.0;
-// float offsetMotor3 = 0.0;
+long counterValue = 0; // variable that counts encoder values 
+const float Deg_per_sec_to_rpm = 6.0; // this factor is used to convert from degrees per second to rpm
 
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
@@ -91,15 +87,15 @@ long counterValue = 0;
 //     {0.0, -180.0 ,180.0},
 // };
 
-// Define the fixed positions for motor 1 and 3
-float Target_positions[6][3] = {
-    {0.0, 0.0, 0.0},       // Position 1 (A)
-    {90.0, 0.0, -90.0},    // Position 2 (B)
-    {180.0, 0.0, -180.0},  // Position 3 (C)
-    {270.0, 0.0, -270.0},  // Position 4 (D)
-    {-90.0, 0.0, 90.0},   // Position 5 (X)
-    {-180.0, 0.0 ,180.0},
-};
+// // Define the fixed positions for motor 1 and 3
+// float Target_positions[6][3] = {
+//     {0.0, 0.0, 0.0},       // Position 1 (A)
+//     {90.0, 0.0, -90.0},    // Position 2 (B)
+//     {180.0, 0.0, -180.0},  // Position 3 (C)
+//     {270.0, 0.0, -270.0},  // Position 4 (D)
+//     {-90.0, 0.0, 90.0},   // Position 5 (X)
+//     {-180.0, 0.0 ,180.0},
+// };
 
 // // Define the fixed positions for motor 2 and 3
 // float Target_positions[6][3] = {
@@ -112,15 +108,15 @@ float Target_positions[6][3] = {
 // };
 
 
-// // Define the fixed positions for motor 1 and 2
-// float Target_positions[6][3] = {
-//     {0.0, 0.0, 0.0},       // Position 1 (A)
-//     {90.0, -90.0, 0.0},    // Position 2 (B)
-//     {180.0, -180.0, 0.0},  // Position 3 (C)
-//     {270.0, -270.0, 0.0},  // Position 4 (D)
-//     {-90.0, 90.0, 0.0},   // Position 5 (X)
-//     {-180.0, 180.0 ,0.0},
-// };
+// Define the fixed positions for motor 1 and 2
+float Target_positions[6][3] = {
+    {0.0, 0.0, 0.0},       // Position 1 (A)
+    {90.0, -90.0, 0.0},    // Position 2 (B)
+    {180.0, -180.0, 0.0},  // Position 3 (C)
+    {270.0, -270.0, 0.0},  // Position 4 (D)
+    {-90.0, 90.0, 0.0},   // Position 5 (X)
+    {-180.0, 180.0 ,0.0},
+};
 
 // // Define the fixed positions for motor 1 
 // float Target_positions[6][3] = {
@@ -152,7 +148,6 @@ float Target_positions[6][3] = {
 //     {0.0, 0.0 ,180.0},
 // };
 
-
 // float Target_positions[10][3] = {
 //     {0.0, 0.0, 0.0},         // Position 1 (A)
 //     {0.0, -180.0, 180.0},    // Position 2 (B)
@@ -165,7 +160,6 @@ float Target_positions[6][3] = {
 //     {90.0, -180.0, 90.0},
 //     {0.0, -180.0 ,180.0},
 // };
-
 
 // float Target_positions[10][3] = {
 //     {0.0,      0.0,   0.0},         // Position 1 (A)
@@ -180,6 +174,15 @@ float Target_positions[6][3] = {
 //     {0.0, -180.0 ,180.0},
 // };
 
+// // Define the fixed positions for motor 2 and 3
+// float Target_positions[4][3] = {
+//     {0.0, 0.0, 0.0},   
+//     {0.0, 180.0, -180.0},   
+//     {0.0, 0.0, 0.0},
+//     {0.0, -180.0 ,180.0},
+// };
+
+int Number_of_positions = sizeof(Target_positions) / sizeof(Target_positions[0]);
 
 // #############################################################################################################################
 // Motor structure
@@ -241,7 +244,7 @@ SPISettings spiSettings(SPI_CLOCK, MSBFIRST, SPI_MODE0);
 
 void CalculateRPM(Motor& motor, float deltaTime)
 {
-  motor.rpm = motor.position_error * (60000.0 / deltaTime);
+  motor.rpm = (motor.position_error *1000) / (Deg_per_sec_to_rpm * deltaTime);
 }
 
 // Define a function to calculate the PID output
@@ -249,8 +252,8 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime, float P
 {
   motor.error = finalPosition - motor.currentPosition;
   float dt = currentTime - motor.lastTime;
-  // motor.position_error = motor.currentPosition - motor.lastPostion;
-  // CalculateRPM(motor, dt);
+  motor.position_error = motor.currentPosition - motor.lastPostion;
+  CalculateRPM(motor, dt);
   motor.integral += motor.error * (dt) / 1000.0;
   motor.derivative = (motor.error - motor.prevError) / (dt);
   // if (motor.derivative>6)
@@ -261,6 +264,7 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime, float P
   motor.prevError = motor.error;
   motor.lastTime = currentTime;
   motor.lastDerivative = motor.derivative;
+  motor.lastPostion = motor.currentPosition;
   return motor.pwm;
 }
 
@@ -482,17 +486,17 @@ void loop()
   // Serial.print(">motor 3 deltap: ");
   // Serial.println(motor3.deltaP);
 
-  // Serial.print(">RPM of motor 1:");
-  // Serial.println(motor1.rpm);
+  Serial.print(">RPM of motor 1:");
+  Serial.println(motor1.rpm);
 
-  // Serial.print(">RPM of motor 2:");
-  // Serial.println(motor2.rpm);
+  Serial.print(">RPM of motor 2:");
+  Serial.println(motor2.rpm);
 
-  // Serial.print(">RPM of motor 3:");
-  // Serial.println(motor3.rpm);
+  Serial.print(">RPM of motor 3:");
+  Serial.println(motor3.rpm);
 
   Serial.print(">Target index:");
   Serial.println(Target_position_Index);
 
-  delay(50);
+  delay(20);
 }
