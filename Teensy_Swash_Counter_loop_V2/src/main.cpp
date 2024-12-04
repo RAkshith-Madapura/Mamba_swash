@@ -51,7 +51,7 @@ const float RING_GEAR_RATIO = 4;          //  do not change
 
 const float PID_KP1 = 16.0;
 const float PID_KI1 = 0.00;
-const float PID_KD1 = 10.0;
+const float PID_KD1 = 5.0;
 
 const float PID_KP2 = 16.0;
 const float PID_KI2 = 0.00;
@@ -272,19 +272,19 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime, float P
 // Define a function to run a motor
 void runMotor(Motor& motor, int dirPin, int pwmPin) 
 {
-  float maxpwm = 0;
+  //float maxpwm = 0;
   if (motor.pwm > 0) 
   {
     digitalWrite(dirPin, LOW); // motor is Counter-clockwise swash is clockwise
-    maxpwm = motor.max_pwm_Clockwise;
+    //maxpwm = motor.max_pwm_Clockwise;
   } 
   else 
   {
     digitalWrite(dirPin, HIGH); //motor is clockwise and swash is Counter-clockwise rotation
-    maxpwm = motor.max_pwm_CounterClockwise;
+    //maxpwm = motor.max_pwm_CounterClockwise;
   }
   motor.pwm = abs(motor.pwm);
-  motor.pwm = constrain(motor.pwm, PWM_MIN, maxpwm);
+  motor.pwm = constrain(motor.pwm, PWM_MIN, motor.max_pwm);
   analogWrite(pwmPin, motor.pwm);
 }
 
@@ -408,29 +408,55 @@ void setup()
 
 void loop()
 {
-  // // defining different max speeds for each motor before 2 and 3 interchanged 
-  // motor1.max_pwm_Clockwise = 220;
-  // motor2.max_pwm_Clockwise = 230;
+  // // defining different max speeds for each motor
+  // motor1.max_pwm_Clockwise = 200;
+  // motor2.max_pwm_Clockwise = 200;
   // motor3.max_pwm_Clockwise = 200;
-  // motor1.max_pwm_CounterClockwise = 190;
+  // motor1.max_pwm_CounterClockwise = 200;
   // motor2.max_pwm_CounterClockwise = 200;
   // motor3.max_pwm_CounterClockwise = 200;
 
-  // // same max speeds for each motor
-  // motor1.max_pwm_Clockwise = 150;
-  // motor2.max_pwm_Clockwise = 150;
-  // motor3.max_pwm_Clockwise = 150;
-  // motor1.max_pwm_CounterClockwise = 150;
-  // motor2.max_pwm_CounterClockwise = 150;  
-  // motor3.max_pwm_CounterClockwise = 150;
+  // motor1.max_pwm = 200;
+  // motor2.max_pwm = 200;
+  // motor3.max_pwm = 200;
 
-  // defining different max speeds for each motor
-  motor1.max_pwm_Clockwise = 200;
-  motor2.max_pwm_Clockwise = 200;
-  motor3.max_pwm_Clockwise = 200;
-  motor1.max_pwm_CounterClockwise = 200;
-  motor2.max_pwm_CounterClockwise = 200;
-  motor3.max_pwm_CounterClockwise = 200;
+  if ((Target_position_Index ==5)||(Target_position_Index == 4))
+  {
+    motor1.max_pwm = 190;
+    motor3.max_pwm = 200;
+  } 
+  else if ((Target_position_Index == 8)||(Target_position_Index == 9))
+  {
+    motor1.max_pwm = 180;
+    motor3.max_pwm = 200;
+  }
+
+  else if ((Target_position_Index ==2)||(Target_position_Index == 3))
+  {
+    motor1.max_pwm = 215;
+    motor3.max_pwm = 200;
+  }
+  else if (Target_position_Index == 6)
+  {
+    motor1.max_pwm = 197;
+    motor3.max_pwm = 200;
+  }
+  else if (Target_position_Index == 0)
+  {
+    motor2.max_pwm = 210;
+    motor3.max_pwm = 200;
+  }
+  else if(Target_position_Index ==1)
+  {
+    motor2.max_pwm = 180;
+    motor3.max_pwm = 200;
+  }
+  else
+  {
+    motor1.max_pwm = 200;
+    motor2.max_pwm = 200;
+    motor3.max_pwm = 200;
+  }
 
   currentTime = millis();  // used to keep track of time passed to update the target position.
 
