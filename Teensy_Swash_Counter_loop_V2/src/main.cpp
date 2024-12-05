@@ -6,15 +6,6 @@
 // Pin definations for drivers 
 // #############################################################################################################################
 
-// const int pwmPin1 = 5;
-// const int dirPin1 = 4;
-
-// const int pwmPin2 = 6;
-// const int dirPin2 = 7;
-
-// const int pwmPin3 = 9;
-// const int dirPin3 = 8;
-
 const int pwmPin1 = 9;  // ( driver 1  pwm pin = 5, dir pin = 4)
 const int dirPin1 = 10;
 
@@ -49,23 +40,23 @@ const float RING_GEAR_RATIO = 4;          //  do not change
 // const float PID_KI3 = 0.00;
 // const float PID_KD3 = 1.5;
 
-const float PID_KP1 = 16.0;
+float PID_KP1 = 17.5;
 const float PID_KI1 = 0.00;
-const float PID_KD1 = 5.0;
+const float PID_KD1 = 1.5;
 
 const float PID_KP2 = 16.0;
 const float PID_KI2 = 0.00;
 const float PID_KD2 =  1.5;
 
-const float PID_KP3 = 16.0;
+const float PID_KP3 = 17.0;
 const float PID_KI3 = 0.00;
 const float PID_KD3 = 1.5;
 
 const float PWM_MIN = 0.0;
-const float PWM_MAX = 200;
+const float PWM_MAX = 200; 
 
-unsigned long  currentTime = 0;
-unsigned long lastUpdateTime = 0;
+unsigned long  currentTime = 0;   // stores the current time while the loop() is running 
+unsigned long lastUpdateTime = 0; // stores when the target position was updated 
 
 int Target_position_Index = 0;  // Keeps track of the current position
 
@@ -326,7 +317,6 @@ void initCounter(int csPin)
 // Function to read the current value of the counter
 long readCounter(int csPin, Motor& motor) 
 {
-  
   // Select the counter by pulling the CS pin low
   digitalWrite(csPin, LOW);
 
@@ -341,13 +331,6 @@ long readCounter(int csPin, Motor& motor)
     counterValue = (counterValue << 8) | SPI.transfer(0x00);
   }
 
-  // Serial.print(">Counter value before:");
-  // Serial.println(counterValue);
-
-  // if (abs(counterValue)> PositonRange )
-  // {
-  //   counterValue = motor.encoderValue;
-  // }
   long timeStamp = millis();
   float counterValue_deg = (counterValue * 360.0) / (LINES_PER_REVOLUTION * MOTOR_GEAR_RATIO * RING_GEAR_RATIO);
   motor.deltaP = abs(counterValue_deg - motor.currentPosition)/ (timeStamp-motor.lastTime);
@@ -355,8 +338,6 @@ long readCounter(int csPin, Motor& motor)
   {
     counterValue = motor.encoderValue;
   }
-  // Serial.print(">Counter value after:");
-  // Serial.println(counterValue);
 
   // End the SPI transaction
   SPI.endTransaction();
@@ -408,51 +389,63 @@ void setup()
 
 void loop()
 {
-  // // defining different max speeds for each motor
-  // motor1.max_pwm_Clockwise = 200;
-  // motor2.max_pwm_Clockwise = 200;
-  // motor3.max_pwm_Clockwise = 200;
-  // motor1.max_pwm_CounterClockwise = 200;
-  // motor2.max_pwm_CounterClockwise = 200;
-  // motor3.max_pwm_CounterClockwise = 200;
-
-  // motor1.max_pwm = 200;
-  // motor2.max_pwm = 200;
-  // motor3.max_pwm = 200;
-
+  // this section defines different max pwm values for each motor at different target positions 
   if ((Target_position_Index ==5)||(Target_position_Index == 4))
   {
+    PID_KP1 = 16.0;
     motor1.max_pwm = 190;
     motor3.max_pwm = 200;
   } 
-  else if ((Target_position_Index == 8)||(Target_position_Index == 9))
+  else if(Target_position_Index == 8)
   {
-    motor1.max_pwm = 180;
+    PID_KP1 = 16.0;
+    motor1.max_pwm = 174;
     motor3.max_pwm = 200;
   }
-
-  else if ((Target_position_Index ==2)||(Target_position_Index == 3))
+  else if (Target_position_Index == 9)
   {
-    motor1.max_pwm = 215;
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 174;
+    motor3.max_pwm = 200;   
+  }
+  else if(Target_position_Index == 7)
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 210;
+    motor3.max_pwm = 200;
+  }
+  else if (Target_position_Index ==2)
+  {
+    PID_KP1 = 25.0;
+    motor1.max_pwm = 220;
+    motor3.max_pwm = 200;
+  }
+  else if(Target_position_Index == 3)
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 228;
     motor3.max_pwm = 200;
   }
   else if (Target_position_Index == 6)
   {
+    PID_KP1 = 26.0;
     motor1.max_pwm = 197;
     motor3.max_pwm = 200;
   }
   else if (Target_position_Index == 0)
   {
-    motor2.max_pwm = 210;
+    motor2.max_pwm = 213;
     motor3.max_pwm = 200;
   }
-  else if(Target_position_Index ==1)
+  else if(Target_position_Index == 1)
   {
+ 
     motor2.max_pwm = 180;
     motor3.max_pwm = 200;
   }
   else
   {
+    PID_KP1 = 17.0;
     motor1.max_pwm = 200;
     motor2.max_pwm = 200;
     motor3.max_pwm = 200;
@@ -460,6 +453,7 @@ void loop()
 
   currentTime = millis();  // used to keep track of time passed to update the target position.
 
+  // reads the individual counter values and 
   motor1.encoderValue = readCounter(CS_PIN_1, motor1); 
   long currentTime1 = millis();
   motor2.encoderValue = readCounter(CS_PIN_2, motor2);
@@ -479,10 +473,10 @@ void loop()
   runMotor(motor2, dirPin2, pwmPin2);
   runMotor(motor3, dirPin3, pwmPin3);
 
-    // Check if 5 seconds have passed
+  // Check if interval has passed
   if (currentTime - lastUpdateTime >= UPDATE_INTERVAL) 
   {
-    Target_position_Index++;
+    Target_position_Index++; //updates the target position after interval is up
     if (Target_position_Index >= Number_of_positions) 
     {
       Target_position_Index = 0; // Loop back to the first position set
@@ -490,7 +484,7 @@ void loop()
     lastUpdateTime = currentTime; // Reset the last update time
   }
 
-    // Print debug information
+  // Print debug information
   Serial.print(">motor 1: ");
   Serial.println(motor1.currentPosition);
 
