@@ -248,10 +248,6 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime, float P
   CalculateRPM(motor, dt);
   motor.integral += motor.error * (dt) / 1000.0;
   motor.derivative = (motor.error - motor.prevError) / (dt);
-  // if (motor.derivative>6)
-  // {
-  //   motor.derivative = motor.lastDerivative;
-  // }
   motor.pwm = PID_KP * motor.error + PID_KI * motor.integral + PID_KD * motor.derivative;
   motor.prevError = motor.error;
   motor.lastTime = currentTime;
