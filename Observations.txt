@@ -1,0 +1,12 @@
+
+1) when motor 1 and 3 run together
+
+    a) motor 1 -> 0 to 90
+       motor 3 -> 0 to -90 
+
+       motor 1 is slower, max error is 11 deg
+    
+    b) motor 1 -> 90 to 180
+       motor 3 -> -90 to -180
+
+      motor 1 is slower, max error is 11 deg

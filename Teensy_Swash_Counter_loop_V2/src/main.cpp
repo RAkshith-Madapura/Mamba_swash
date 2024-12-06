@@ -6,50 +6,64 @@
 // Pin definations for drivers 
 // #############################################################################################################################
 
-// const int pwmPin1 = 5;
-// const int dirPin1 = 4;
-
-// const int pwmPin2 = 6;
-// const int dirPin2 = 7;
-
-// const int pwmPin3 = 9;
-// const int dirPin3 = 8;
-
-const int pwmPin1 = 9;
+const int pwmPin1 = 9;  // ( driver 1  pwm pin = 5, dir pin = 4)
 const int dirPin1 = 10;
 
-const int pwmPin2 = 8;
+const int pwmPin2 = 8;  // (driver 2 pwm pin = 6, dir pin = 7)
 const int dirPin2 = 7;
 
-const int pwmPin3 = 5;
+const int pwmPin3 = 5;  // (driver 3 pwm pin = 9, dir pin = 8)
 const int dirPin3 = 6;
 
-float speed1 = 0;
-float speed2 = 0;
-float speed3 = 0;
+// float speed1 = 0;
+// float speed2 = 0;
+// float speed3 = 0;
 
 // #############################################################################################################################
 // Define constants
 // #############################################################################################################################
 
-const int UPDATE_INTERVAL = 5000; // 10 seconds
-const float LINES_PER_REVOLUTION = 52.0;
-const float MOTOR_GEAR_RATIO = 174;
-const float RING_GEAR_RATIO = 4;
-const float PID_KP = 20.0;
-const float PID_KI = 0.00;
-const float PID_KD = 1.5;
-const float PWM_MIN = 0.0;
-const float PWM_MAX = 255;
-unsigned long  currentTime = 0;
-unsigned long lastUpdateTime = 0;
-const float MaxRPM = 100.0;
-const float MaxPWM = 255.0;
-const int Number_of_positions = 10;
+const int UPDATE_INTERVAL = 5000; // 5 seconds
+const float LINES_PER_REVOLUTION = 52.0;  //  do not change
+const float MOTOR_GEAR_RATIO = 174;       //  do not change
+const float RING_GEAR_RATIO = 4;          //  do not change
 
-float offsetMotor1 = 0.0;
-float offsetMotor2 = 0.0;
-float offsetMotor3 = 0.0;
+// const float PID_KP1 = 16.0;
+// const float PID_KI1 = 0.00;
+// const float PID_KD1 = 1.5;
+
+// const float PID_KP2 = 16.0;
+// const float PID_KI2 = 0.00;
+// const float PID_KD2 =  1.5;
+
+// const float PID_KP3 = 16.0;
+// const float PID_KI3 = 0.00;
+// const float PID_KD3 = 1.5;
+
+float PID_KP1 = 17.5;
+const float PID_KI1 = 0.00;
+const float PID_KD1 = 1.5;
+
+const float PID_KP2 = 16.0;
+const float PID_KI2 = 0.00;
+const float PID_KD2 =  1.5;
+
+const float PID_KP3 = 17.0;
+const float PID_KI3 = 0.00;
+const float PID_KD3 = 1.5;
+
+const float PWM_MIN = 0.0;
+const float PWM_MAX = 200; 
+
+unsigned long  currentTime = 0;   // stores the current time while the loop() is running 
+unsigned long lastUpdateTime = 0; // stores when the target position was updated 
+
+int Target_position_Index = 0;  // Keeps track of the current position
+
+const long PositonRange = 100000; // this variable is used as a threshold to remove noise 
+
+long counterValue = 0; // variable that counts encoder values 
+const float Deg_per_sec_to_rpm = 6.0; // this factor is used to convert from degrees per second to rpm
 
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
@@ -64,16 +78,14 @@ float offsetMotor3 = 0.0;
 //     {0.0, -180.0 ,180.0},
 // };
 
-int Target_position_Index = 0;  // Keeps track of the current position
-
 // // Define the fixed positions for motor 1 and 3
 // float Target_positions[6][3] = {
-//     {0.0, 0.0, 0.0},       // Position 1 (A)
-//     {90.0, 0.0, -90.0},    // Position 2 (B)
-//     {180.0, 0.0, -180.0},  // Position 3 (C)
-//     {270.0, 0.0, -270.0},  // Position 4 (D)
-//     {-90.0, 0.0, 90.0},   // Position 5 (X)
-//     {-180.0, 0.0 ,180.0},
+//     {0.0, -180.0, 0.0},       
+//     {90.0, -180.0, -90.0},    
+//     {180.0,-180.0, -180.0}, 
+//     {270.0,-180.0, -270.0},  
+//     {180.0, -180.0, -180.0},
+//     {90.0, -180.0, -90.0},   
 // };
 
 // // Define the fixed positions for motor 2 and 3
@@ -82,8 +94,8 @@ int Target_position_Index = 0;  // Keeps track of the current position
 //     {0.0, 90.0, -90.0},    // Position 2 (B)
 //     {0.0, 180.0, -180.0},  // Position 3 (C)
 //     {0.0, 270.0, -270.0},  // Position 4 (D)
-//     {0.0, -90.0, 90.0},   // Position 5 (X)
-//     {0.0, -180.0 ,180.0},
+//     {0.0, 180.0, -180.0},
+//     {0.0, 90.0, -90.0}, 
 // };
 
 
@@ -127,7 +139,6 @@ int Target_position_Index = 0;  // Keeps track of the current position
 //     {0.0, 0.0 ,180.0},
 // };
 
-
 float Target_positions[10][3] = {
     {0.0, 0.0, 0.0},         // Position 1 (A)
     {0.0, -180.0, 180.0},    // Position 2 (B)
@@ -140,6 +151,29 @@ float Target_positions[10][3] = {
     {90.0, -180.0, 90.0},
     {0.0, -180.0 ,180.0},
 };
+
+// float Target_positions[10][3] = {
+//     {0.0,      0.0,   0.0},         // Position 1 (A)
+//     {0.0,   -180.0, 180.0},    // Position 2 (B)
+//     {135.0, -180.0,  45.0},    // Position 3 (C)
+//     {150.0, -180.0,  30.0},    // Position 4 (D)
+//     {180.0, -180.0,   0.0},  // Position 5 (X)
+//     {210,  -180.0,  -30.0},
+//     {270.0, -180.0, -90.0},
+//     {180.0, -180.0, 0.0}, 
+//     {90.0, -180.0, 90.0},
+//     {0.0, -180.0 ,180.0},
+// };
+
+// // Define the fixed positions for motor 2 and 3
+// float Target_positions[4][3] = {
+//     {0.0, 0.0, 0.0},   
+//     {0.0, 180.0, -180.0},   
+//     {0.0, 0.0, 0.0},
+//     {0.0, -180.0 ,180.0},
+// };
+
+int Number_of_positions = sizeof(Target_positions) / sizeof(Target_positions[0]);
 
 // #############################################################################################################################
 // Motor structure
@@ -158,9 +192,13 @@ struct Motor {
   float pwm;
   long lastTime;
   float rpm;
-  //float offsetMotor;
+  float lastDerivative;
+  float deltaP;
+  float max_pwm_Clockwise;
+  float max_pwm_CounterClockwise;
+  float max_pwm;
 
-  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0) {}
+  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0), max_pwm(0.0) {}
 };
 
 // #############################################################################################################################
@@ -198,11 +236,11 @@ SPISettings spiSettings(SPI_CLOCK, MSBFIRST, SPI_MODE0);
 
 void CalculateRPM(Motor& motor, float deltaTime)
 {
-  motor.rpm = motor.position_error * (60000.0 / deltaTime);
+  motor.rpm = (motor.position_error *1000) / (Deg_per_sec_to_rpm * deltaTime);
 }
 
 // Define a function to calculate the PID output
-float calculatePID(Motor& motor, float finalPosition, float currentTime) 
+float calculatePID(Motor& motor, float finalPosition, float currentTime, float PID_KP, float PID_KI, float PID_KD) 
 {
   motor.error = finalPosition - motor.currentPosition;
   float dt = currentTime - motor.lastTime;
@@ -210,24 +248,34 @@ float calculatePID(Motor& motor, float finalPosition, float currentTime)
   CalculateRPM(motor, dt);
   motor.integral += motor.error * (dt) / 1000.0;
   motor.derivative = (motor.error - motor.prevError) / (dt);
+  // if (motor.derivative>6)
+  // {
+  //   motor.derivative = motor.lastDerivative;
+  // }
   motor.pwm = PID_KP * motor.error + PID_KI * motor.integral + PID_KD * motor.derivative;
   motor.prevError = motor.error;
   motor.lastTime = currentTime;
+  motor.lastDerivative = motor.derivative;
+  motor.lastPostion = motor.currentPosition;
   return motor.pwm;
 }
 
 // Define a function to run a motor
 void runMotor(Motor& motor, int dirPin, int pwmPin) 
 {
+  //float maxpwm = 0;
   if (motor.pwm > 0) 
   {
-    digitalWrite(dirPin, LOW); // Clockwise rotation
-  } else 
+    digitalWrite(dirPin, LOW); // motor is Counter-clockwise swash is clockwise
+    //maxpwm = motor.max_pwm_Clockwise;
+  } 
+  else 
   {
-    digitalWrite(dirPin, HIGH); // Counter-clockwise rotation
+    digitalWrite(dirPin, HIGH); //motor is clockwise and swash is Counter-clockwise rotation
+    //maxpwm = motor.max_pwm_CounterClockwise;
   }
   motor.pwm = abs(motor.pwm);
-  motor.pwm = constrain(motor.pwm, PWM_MIN, PWM_MAX);
+  motor.pwm = constrain(motor.pwm, PWM_MIN, motor.max_pwm);
   analogWrite(pwmPin, motor.pwm);
 }
 
@@ -267,10 +315,8 @@ void initCounter(int csPin)
 }
 
 // Function to read the current value of the counter
-long readCounter(int csPin) 
+long readCounter(int csPin, Motor& motor) 
 {
-  long counterValue = 0;
-
   // Select the counter by pulling the CS pin low
   digitalWrite(csPin, LOW);
 
@@ -283,6 +329,14 @@ long readCounter(int csPin)
   // Read 4 bytes of the counter value (32-bit value)
   for (int i = 0; i < 4; i++) {
     counterValue = (counterValue << 8) | SPI.transfer(0x00);
+  }
+
+  long timeStamp = millis();
+  float counterValue_deg = (counterValue * 360.0) / (LINES_PER_REVOLUTION * MOTOR_GEAR_RATIO * RING_GEAR_RATIO);
+  motor.deltaP = abs(counterValue_deg - motor.currentPosition)/ (timeStamp-motor.lastTime);
+  if (motor.deltaP>1.0)
+  {
+    counterValue = motor.encoderValue;
   }
 
   // End the SPI transaction
@@ -335,31 +389,94 @@ void setup()
 
 void loop()
 {
+  // this section defines different max pwm values for each motor at different target positions 
+  if ((Target_position_Index ==5)||(Target_position_Index == 4))
+  {
+    PID_KP1 = 16.0;
+    motor1.max_pwm = 190;
+    motor3.max_pwm = 200;
+  } 
+  else if(Target_position_Index == 8)
+  {
+    PID_KP1 = 16.0;
+    motor1.max_pwm = 174;
+    motor3.max_pwm = 200;
+  }
+  else if (Target_position_Index == 9)
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 174;
+    motor3.max_pwm = 200;   
+  }
+  else if(Target_position_Index == 7)
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 210;
+    motor3.max_pwm = 200;
+  }
+  else if (Target_position_Index ==2)
+  {
+    PID_KP1 = 25.0;
+    motor1.max_pwm = 220;
+    motor3.max_pwm = 200;
+  }
+  else if(Target_position_Index == 3)
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 228;
+    motor3.max_pwm = 200;
+  }
+  else if (Target_position_Index == 6)
+  {
+    PID_KP1 = 26.0;
+    motor1.max_pwm = 197;
+    motor3.max_pwm = 200;
+  }
+  else if (Target_position_Index == 0)
+  {
+    motor2.max_pwm = 213;
+    motor3.max_pwm = 200;
+  }
+  else if(Target_position_Index == 1)
+  {
+ 
+    motor2.max_pwm = 180;
+    motor3.max_pwm = 200;
+  }
+  else
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 200;
+    motor2.max_pwm = 200;
+    motor3.max_pwm = 200;
+  }
+
   currentTime = millis();  // used to keep track of time passed to update the target position.
 
-  motor1.encoderValue = readCounter(CS_PIN_1); 
+  // reads the individual counter values and 
+  motor1.encoderValue = readCounter(CS_PIN_1, motor1); 
   long currentTime1 = millis();
-  motor2.encoderValue = readCounter(CS_PIN_2);
+  motor2.encoderValue = readCounter(CS_PIN_2, motor2);
   long currentTime2 = millis();
-  motor3.encoderValue = readCounter(CS_PIN_3);
+  motor3.encoderValue = readCounter(CS_PIN_3, motor3);
   long currentTime3 = millis();
 
   updateMotorPositions(motor1, motor2, motor3);
 
   // Calculate PID outputs for each motor
-  motor1.pwm = calculatePID(motor1, Target_positions[Target_position_Index][0], currentTime1);
-  motor2.pwm = calculatePID(motor2, Target_positions[Target_position_Index][1], currentTime2);
-  motor3.pwm = calculatePID(motor3, Target_positions[Target_position_Index][2], currentTime3);
+  motor1.pwm = calculatePID(motor1, Target_positions[Target_position_Index][0], currentTime1, PID_KP1, PID_KI1, PID_KD1);
+  motor2.pwm = calculatePID(motor2, Target_positions[Target_position_Index][1], currentTime2, PID_KP2, PID_KI2, PID_KD2);
+  motor3.pwm = calculatePID(motor3, Target_positions[Target_position_Index][2], currentTime3, PID_KP3, PID_KI3, PID_KD3);
 
   // Run the motors
   runMotor(motor1, dirPin1, pwmPin1);
   runMotor(motor2, dirPin2, pwmPin2);
   runMotor(motor3, dirPin3, pwmPin3);
 
-    // Check if 10 seconds have passed
+  // Check if interval has passed
   if (currentTime - lastUpdateTime >= UPDATE_INTERVAL) 
   {
-    Target_position_Index++;
+    Target_position_Index++; //updates the target position after interval is up
     if (Target_position_Index >= Number_of_positions) 
     {
       Target_position_Index = 0; // Loop back to the first position set
@@ -367,14 +484,14 @@ void loop()
     lastUpdateTime = currentTime; // Reset the last update time
   }
 
-    // Print debug information
-  Serial.print(">Current Position 1: ");
+  // Print debug information
+  Serial.print(">motor 1: ");
   Serial.println(motor1.currentPosition);
 
-  Serial.print(">Current Position 2: ");
+  Serial.print(">motor 2: ");
   Serial.println(motor2.currentPosition);
 
-  Serial.print(">Current Position 3: ");
+  Serial.print(">motor 3: ");
   Serial.println(motor3.currentPosition);
 
   Serial.print(">PWM 1: ");
@@ -386,17 +503,26 @@ void loop()
   Serial.print(">PWM 3: ");
   Serial.println(motor3.pwm);
 
-  // Serial.print(">RPM of motor 1:");
-  // Serial.println(motor1.rpm);
+  // Serial.print(">motor 1 deltap: ");
+  // Serial.println(motor1.deltaP);
 
-  // Serial.print(">RPM of motor 2:");
-  // Serial.println(motor2.rpm);
+  // Serial.print(">motor 2 deltap: ");
+  // Serial.println(motor2.deltaP);
 
-  // Serial.print(">RPM of motor 3:");
-  // Serial.println(motor3.rpm);
+  // Serial.print(">motor 3 deltap: ");
+  // Serial.println(motor3.deltaP);
+
+  Serial.print(">RPM of motor 1:");
+  Serial.println(motor1.rpm);
+
+  Serial.print(">RPM of motor 2:");
+  Serial.println(motor2.rpm);
+
+  Serial.print(">RPM of motor 3:");
+  Serial.println(motor3.rpm);
 
   Serial.print(">Target index:");
   Serial.println(Target_position_Index);
 
-  delay(10);
+  delay(20);
 }
