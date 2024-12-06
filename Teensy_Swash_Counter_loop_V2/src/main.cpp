@@ -393,67 +393,70 @@ void setup()
 
 void loop()
 {
-  // this section defines different max pwm values for each motor at different target positions 
-  if ((Target_position_Index ==5)||(Target_position_Index == 4))
-  {
-    PID_KP1 = 16.0;
-    motor1.max_pwm = 190;
-    motor3.max_pwm = 200;
-  } 
-  else if(Target_position_Index == 8)
-  {
-    PID_KP1 = 16.0;
-    motor1.max_pwm = 174;
-    motor3.max_pwm = 200;
-  }
-  else if (Target_position_Index == 9)
-  {
-    PID_KP1 = 17.0;
-    motor1.max_pwm = 174;
-    motor3.max_pwm = 200;   
-  }
-  else if(Target_position_Index == 7)
-  {
-    PID_KP1 = 17.0;
-    motor1.max_pwm = 210;
-    motor3.max_pwm = 200;
-  }
-  else if (Target_position_Index ==2)
-  {
-    PID_KP1 = 25.0;
-    motor1.max_pwm = 220;
-    motor3.max_pwm = 200;
-  }
-  else if(Target_position_Index == 3)
-  {
-    PID_KP1 = 17.0;
-    motor1.max_pwm = 228;
-    motor3.max_pwm = 200;
-  }
-  else if (Target_position_Index == 6)
-  {
-    PID_KP1 = 26.0;
-    motor1.max_pwm = 197;
-    motor3.max_pwm = 200;
-  }
-  else if (Target_position_Index == 0)
-  {
-    motor2.max_pwm = 213;
-    motor3.max_pwm = 200;
-  }
-  else if(Target_position_Index == 1)
-  {
- 
-    motor2.max_pwm = 180;
-    motor3.max_pwm = 200;
-  }
-  else
-  {
-    PID_KP1 = 17.0;
     motor1.max_pwm = 200;
     motor2.max_pwm = 200;
     motor3.max_pwm = 200;
-  }
+  // // this section defines different max pwm values for each motor at different target positions 
+  // if ((Target_position_Index ==5)||(Target_position_Index == 4))
+  // {
+  //   PID_KP1 = 16.0;
+  //   motor1.max_pwm = 190;
+  //   motor3.max_pwm = 200;
+  // } 
+  // else if(Target_position_Index == 8)
+  // {
+  //   PID_KP1 = 16.0;
+  //   motor1.max_pwm = 174;
+  //   motor3.max_pwm = 200;
+  // }
+  // else if (Target_position_Index == 9)
+  // {
+  //   PID_KP1 = 17.0;
+  //   motor1.max_pwm = 174;
+  //   motor3.max_pwm = 200;   
+  // }
+  // else if(Target_position_Index == 7)
+  // {
+  //   PID_KP1 = 17.0;
+  //   motor1.max_pwm = 210;
+  //   motor3.max_pwm = 200;
+  // }
+  // else if (Target_position_Index ==2)
+  // {
+  //   PID_KP1 = 25.0;
+  //   motor1.max_pwm = 220;
+  //   motor3.max_pwm = 200;
+  // }
+  // else if(Target_position_Index == 3)
+  // {
+  //   PID_KP1 = 17.0;
+  //   motor1.max_pwm = 228;
+  //   motor3.max_pwm = 200;
+  // }
+  // else if (Target_position_Index == 6)
+  // {
+  //   PID_KP1 = 26.0;
+  //   motor1.max_pwm = 197;
+  //   motor3.max_pwm = 200;
+  // }
+  // else if (Target_position_Index == 0)
+  // {
+  //   motor2.max_pwm = 213;
+  //   motor3.max_pwm = 200;
+  // }
+  // else if(Target_position_Index == 1)
+  // {
+ 
+  //   motor2.max_pwm = 180;
+  //   motor3.max_pwm = 200;
+  // }
+  // else
+  // {
+  //   PID_KP1 = 17.0;
+  //   motor1.max_pwm = 200;
+  //   motor2.max_pwm = 200;
+  //   motor3.max_pwm = 200;
+  // }
 
   currentTime = millis();  // used to keep track of time passed to update the target position.
 
