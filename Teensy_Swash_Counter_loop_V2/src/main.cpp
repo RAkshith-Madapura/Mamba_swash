@@ -65,6 +65,8 @@ const long PositonRange = 100000; // this variable is used as a threshold to rem
 long counterValue = 0; // variable that counts encoder values 
 const float Deg_per_sec_to_rpm = 6.0; // this factor is used to convert from degrees per second to rpm
 
+const float factor_for_rpm = 10.0;
+
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
 // #############################################################################################################################
@@ -276,7 +278,9 @@ void runMotor(Motor& motor, int dirPin, int pwmPin)
   }
   motor.pwm = abs(motor.pwm);
   motor.pwm = constrain(motor.pwm, PWM_MIN, motor.max_pwm);
-  analogWrite(pwmPin, motor.pwm);
+  float rpm_error = motor3.rpm - motor.rpm;
+  float new_pwm = motor.pwm + (rpm_error * factor_for_rpm);
+  analogWrite(pwmPin, new_pwm);
 }
 
 // Define a function to update the motor positions
