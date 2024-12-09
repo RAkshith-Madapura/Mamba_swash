@@ -65,7 +65,7 @@ const long PositonRange = 100000; // this variable is used as a threshold to rem
 long counterValue = 0; // variable that counts encoder values 
 const float Deg_per_sec_to_rpm = 6.0; // this factor is used to convert from degrees per second to rpm
 
-const float factor_for_rpm = 10.0;
+const float factor_for_rpm = 3.0;
 
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
