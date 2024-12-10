@@ -88,7 +88,11 @@ const long PositonRange = 100000; // this variable is used as a threshold to rem
 long counterValue = 0; // variable that counts encoder values 
 const float Deg_per_sec_to_rpm = 6.0; // this factor is used to convert from degrees per second to rpm
 
-const float factor_for_rpm = 3.0;
+//const float factor_for_rpm = 3.0;
+
+float motor_1_target = 0.0;
+float motor_2_target = 0.0;
+float motor_3_target = 0.0;
 
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
@@ -102,6 +106,14 @@ const float factor_for_rpm = 3.0;
 //     {270.0, -180.0, -90.0},  // Position 5 (X)
 //     {0.0, -180.0 ,180.0},
 // };
+
+float Target_positions[5][3] = {
+    {0.0, 0.0, 0.0},         // Position 1 (X)
+    {0.0, -180.0, 180.0},    // Position 2 (A)
+    {90.0, -180.0, 90.0},    // Position 3 (B)
+    {180.0, -180.0, 0.0},    // Position 4 (C)
+    {270.0, -180.0, -90.0},  // Position 5 (D)
+};
 
 // // Define the fixed positions for motor 1 and 3
 // float Target_positions[6][3] = {
@@ -164,18 +176,18 @@ const float factor_for_rpm = 3.0;
 //     {0.0, 0.0 ,180.0},
 // };
 
-float Target_positions[10][3] = {
-    {0.0, 0.0, 0.0},         // Position 1 (A)
-    {0.0, -180.0, 180.0},    // Position 2 (B)
-    {90.0, -180.0, 90.0},    // Position 3 (C)
-    {180.0, -180.0, 0.0},    // Position 4 (D)
-    {270.0, -180.0, -90.0},  // Position 5 (X)
-    {360.0, -180.0, -180.0},
-    {270.0, -180.0, -90.0},
-    {180.0, -180.0, 0.0}, 
-    {90.0, -180.0, 90.0},
-    {0.0, -180.0 ,180.0},
-};
+// float Target_positions[10][3] = {
+//     {0.0, 0.0, 0.0},         // Position 1 (A)
+//     {0.0, -180.0, 180.0},    // Position 2 (B)
+//     {90.0, -180.0, 90.0},    // Position 3 (C)
+//     {180.0, -180.0, 0.0},    // Position 4 (D)
+//     {270.0, -180.0, -90.0},  // Position 5 (X)
+//     {360.0, -180.0, -180.0},
+//     {270.0, -180.0, -90.0},
+//     {180.0, -180.0, 0.0}, 
+//     {90.0, -180.0, 90.0},
+//     {0.0, -180.0 ,180.0},
+// };
 
 // float Target_positions[10][3] = {
 //     {0.0,      0.0,   0.0},         // Position 1 (A)
@@ -498,9 +510,9 @@ void loop()
   updateMotorPositions(motor1, motor2, motor3);
 
   // Calculate PID outputs for each motor
-  motor1.pwm = calculatePID(motor1, Target_positions[Target_position_Index][0], currentTime1, PID_KP1, PID_KI1, PID_KD1);
-  motor2.pwm = calculatePID(motor2, Target_positions[Target_position_Index][1], currentTime2, PID_KP2, PID_KI2, PID_KD2);
-  motor3.pwm = calculatePID(motor3, Target_positions[Target_position_Index][2], currentTime3, PID_KP3, PID_KI3, PID_KD3);
+  motor1.pwm = calculatePID(motor1, motor_1_target, currentTime1, PID_KP1, PID_KI1, PID_KD1);
+  motor2.pwm = calculatePID(motor2, motor_2_target, currentTime2, PID_KP2, PID_KI2, PID_KD2);
+  motor3.pwm = calculatePID(motor3, motor_3_target, currentTime3, PID_KP3, PID_KI3, PID_KD3);
 
   // Run the motors
   runMotor(motor1, dirPin1, pwmPin1);
@@ -510,12 +522,49 @@ void loop()
   // Check if interval has passed
   if (currentTime - lastUpdateTime >= UPDATE_INTERVAL)
   {
-    Target_position_Index++; // updates the target position after interval is up
-    if (Target_position_Index >= Number_of_positions)
+    // Target_position_Index++; // updates the target position after interval is up
+    // if (Target_position_Index >= Number_of_positions)
+    // {
+    //   Target_position_Index = 0; // Loop back to the first position set
+    // }
+    // lastUpdateTime = currentTime; // Reset the last update time
+
+    Serial.print("Enter the target position");
+    while(Serial.available() == 0)
     {
-      Target_position_Index = 0; // Loop back to the first position set
+
     }
-    lastUpdateTime = currentTime; // Reset the last update time
+    char UserInput = Serial.read();
+    if(UserInput == 'x')
+    {
+      motor_1_target = Target_positions[0][0];
+      motor_2_target = Target_positions[0][1];
+      motor_3_target = Target_positions[0][2];
+    }
+    else if(UserInput == 'a')
+    {
+      motor_1_target = Target_positions[1][0];
+      motor_2_target = Target_positions[1][1];
+      motor_3_target = Target_positions[1][2];
+    }
+    else if(UserInput == 'b')
+    {
+      motor_1_target = Target_positions[2][0];
+      motor_2_target = Target_positions[2][1];
+      motor_3_target = Target_positions[2][2];
+    }
+    else if(UserInput == 'c')
+    {
+      motor_1_target = Target_positions[3][0];
+      motor_2_target = Target_positions[3][1];
+      motor_3_target = Target_positions[3][2];
+    }
+    else if(UserInput == 'd')
+    {
+      motor_1_target = Target_positions[4][0];
+      motor_2_target = Target_positions[4][1];
+      motor_3_target = Target_positions[4][2];
+    }
   }
 
   // Print debug information
