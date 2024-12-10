@@ -199,8 +199,9 @@ struct Motor {
   float max_pwm_Clockwise;
   float max_pwm_CounterClockwise;
   float max_pwm;
+  bool direction;
 
-  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0), max_pwm(0.0) {}
+  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0), max_pwm(0.0), direction(LOW) {}
 };
 
 // #############################################################################################################################
@@ -268,12 +269,14 @@ void runMotor(Motor& motor, int dirPin, int pwmPin)
   //float maxpwm = 0;
   if (motor.pwm > 0) 
   {
-    digitalWrite(dirPin, LOW); // motor is Counter-clockwise swash is clockwise
+    motor.direction = LOW;
+    digitalWrite(dirPin, motor.direction); // motor is Counter-clockwise swash is clockwise
     //maxpwm = motor.max_pwm_Clockwise;
   } 
   else 
   {
-    digitalWrite(dirPin, HIGH); //motor is clockwise and swash is Counter-clockwise rotation
+    motor.direction = HIGH;
+    digitalWrite(dirPin, motor.direction); //motor is clockwise and swash is Counter-clockwise rotation
     //maxpwm = motor.max_pwm_CounterClockwise;
   }
   motor.pwm = abs(motor.pwm);
@@ -393,9 +396,10 @@ void setup()
 
 void loop()
 {
-    motor1.max_pwm = 200;
-    motor2.max_pwm = 200;
-    motor3.max_pwm = 200;
+  motor1.max_pwm = 200;
+  motor2.max_pwm = 200;
+  motor3.max_pwm = 200;
+  
   // // this section defines different max pwm values for each motor at different target positions 
   // if ((Target_position_Index ==5)||(Target_position_Index == 4))
   // {
@@ -458,10 +462,99 @@ void loop()
   //   motor3.max_pwm = 200;
   // }
 
-  currentTime = millis();  // used to keep track of time passed to update the target position.
+  if (motor1.rpm != 0.0)
+  {
+    if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 25.0;
+      motor1.max_pwm = 220;
+      motor3.max_pwm = 200;      
+    }
+    else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 228;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 16.0;
+      motor1.max_pwm = 190;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 16.0;
+      motor1.max_pwm = 190;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 25.0;
+      motor1.max_pwm = 220;
+      motor3.max_pwm = 200;      
+    }
+    else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 16.0;
+      motor1.max_pwm = 174;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 210;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 26.0;
+      motor1.max_pwm = 197;
+      motor3.max_pwm = 200;
+    }
+    else
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 200;
+      motor2.max_pwm = 200;
+      motor3.max_pwm = 200;
+    }
+  }
 
-  // reads the individual counter values and 
-  motor1.encoderValue = readCounter(CS_PIN_1, motor1); 
+  else if(motor2.rpm !=0)
+  {
+    if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == HIGH)
+    {
+      motor2.max_pwm = 180;
+      motor3.max_pwm = 200;
+    }
+    else if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == LOW)
+    {
+      motor2.max_pwm = 213;
+      motor3.max_pwm = 200;
+    }
+    else
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 200;
+      motor2.max_pwm = 200;
+      motor3.max_pwm = 200;
+    }
+  }
+
+  else
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 200;
+    motor2.max_pwm = 200;
+    motor3.max_pwm = 200;
+  }
+
+    
+  currentTime = millis(); // used to keep track of time passed to update the target position.
+
+  // reads the individual counter values and
+  motor1.encoderValue = readCounter(CS_PIN_1, motor1);
   long currentTime1 = millis();
   motor2.encoderValue = readCounter(CS_PIN_2, motor2);
   long currentTime2 = millis();
@@ -481,10 +574,10 @@ void loop()
   runMotor(motor3, dirPin3, pwmPin3);
 
   // Check if interval has passed
-  if (currentTime - lastUpdateTime >= UPDATE_INTERVAL) 
+  if (currentTime - lastUpdateTime >= UPDATE_INTERVAL)
   {
-    Target_position_Index++; //updates the target position after interval is up
-    if (Target_position_Index >= Number_of_positions) 
+    Target_position_Index++; // updates the target position after interval is up
+    if (Target_position_Index >= Number_of_positions)
     {
       Target_position_Index = 0; // Loop back to the first position set
     }
