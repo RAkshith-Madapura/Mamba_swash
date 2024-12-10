@@ -15,9 +15,32 @@ const int dirPin2 = 7;
 const int pwmPin3 = 5;  // (driver 3 pwm pin = 9, dir pin = 8)
 const int dirPin3 = 6;
 
-// float speed1 = 0;
-// float speed2 = 0;
-// float speed3 = 0;
+// #############################################################################################################################
+// Motor structure
+// #############################################################################################################################
+
+struct Motor {
+  long encoderValue;
+  float currentPosition;
+  float lastPostion;
+  float targetPosition;
+  float error;
+  float prevError;
+  float position_error;
+  float integral;
+  float derivative;
+  float pwm;
+  long lastTime;
+  float rpm;
+  float lastDerivative;
+  float deltaP;
+  float max_pwm_Clockwise;
+  float max_pwm_CounterClockwise;
+  float max_pwm;
+  bool direction;
+
+  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0), max_pwm(0.0), direction(LOW) {}
+};
 
 // #############################################################################################################################
 // Define constants
@@ -178,35 +201,9 @@ float Target_positions[10][3] = {
 int Number_of_positions = sizeof(Target_positions) / sizeof(Target_positions[0]);
 
 // #############################################################################################################################
-// Motor structure
-// #############################################################################################################################
-
-struct Motor {
-  long encoderValue;
-  float currentPosition;
-  float lastPostion;
-  float targetPosition;
-  float error;
-  float prevError;
-  float position_error;
-  float integral;
-  float derivative;
-  float pwm;
-  long lastTime;
-  float rpm;
-  float lastDerivative;
-  float deltaP;
-  float max_pwm_Clockwise;
-  float max_pwm_CounterClockwise;
-  float max_pwm;
-  bool direction;
-
-  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0), max_pwm(0.0), direction(LOW) {}
-};
-
-// #############################################################################################################################
 // multiple instances of motor structure for each motor 
 // #############################################################################################################################
+
 Motor motor1;
 Motor motor2;
 Motor motor3;
@@ -231,7 +228,6 @@ const byte WRITE_MDR1 = 0x90;     // Command to write to MDR1 register
 
 // Define SPI settings (Clock speed, MSB first, SPI mode 0)
 SPISettings spiSettings(SPI_CLOCK, MSBFIRST, SPI_MODE0);
-
 
 // #############################################################################################################################
 // function definations
@@ -399,73 +395,8 @@ void loop()
   motor1.max_pwm = 200;
   motor2.max_pwm = 200;
   motor3.max_pwm = 200;
-  
-  // // this section defines different max pwm values for each motor at different target positions 
-  // if ((Target_position_Index ==5)||(Target_position_Index == 4))
-  // {
-  //   PID_KP1 = 16.0;
-  //   motor1.max_pwm = 190;
-  //   motor3.max_pwm = 200;
-  // } 
-  // else if(Target_position_Index == 8)
-  // {
-  //   PID_KP1 = 16.0;
-  //   motor1.max_pwm = 174;
-  //   motor3.max_pwm = 200;
-  // }
-  // else if (Target_position_Index == 9)
-  // {
-  //   PID_KP1 = 17.0;
-  //   motor1.max_pwm = 174;
-  //   motor3.max_pwm = 200;   
-  // }
-  // else if(Target_position_Index == 7)
-  // {
-  //   PID_KP1 = 17.0;
-  //   motor1.max_pwm = 210;
-  //   motor3.max_pwm = 200;
-  // }
-  // else if (Target_position_Index ==2)
-  // {
-  //   PID_KP1 = 25.0;
-  //   motor1.max_pwm = 220;
-  //   motor3.max_pwm = 200;
-  // }
-  // else if(Target_position_Index == 3)
-  // {
-  //   PID_KP1 = 17.0;
-  //   motor1.max_pwm = 228;
-  //   motor3.max_pwm = 200;
-  // }
-  // else if (Target_position_Index == 6)
-  // {
-  //   PID_KP1 = 26.0;
-  //   motor1.max_pwm = 197;
-  //   motor3.max_pwm = 200;
-  // }
-  // else if (Target_position_Index == 0)
-  // {
-  //   motor2.max_pwm = 213;
-  //   motor3.max_pwm = 200;
-  // }
-  // else if(Target_position_Index == 1)
-  // {
- 
-  //   motor2.max_pwm = 180;
-  //   motor3.max_pwm = 200;
-  // }
-  // else
-  // {
-  //   PID_KP1 = 17.0;
-  //   motor1.max_pwm = 200;
-  //   motor2.max_pwm = 200;
-  //   motor3.max_pwm = 200;
-  // }
 
-
-// ############################################################################################################################
-
-// ############################################################################################################################
+  // this section defines different max pwm values for each motor at different positions 
   if (motor1.rpm != 0.0)
   {
     if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
@@ -553,7 +484,6 @@ void loop()
     motor2.max_pwm = 200;
     motor3.max_pwm = 200;
   }
-// ############################################################################################################################
     
   currentTime = millis(); // used to keep track of time passed to update the target position.
 
