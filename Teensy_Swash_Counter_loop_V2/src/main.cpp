@@ -281,9 +281,9 @@ void runMotor(Motor& motor, int dirPin, int pwmPin)
   }
   motor.pwm = abs(motor.pwm);
   motor.pwm = constrain(motor.pwm, PWM_MIN, motor.max_pwm);
-  float rpm_error = motor3.rpm - motor.rpm;
-  float new_pwm = motor.pwm + (rpm_error * factor_for_rpm);
-  analogWrite(pwmPin, new_pwm);
+  // float rpm_error = motor3.rpm - motor.rpm;
+  // float new_pwm = motor.pwm + (rpm_error * factor_for_rpm);
+  analogWrite(pwmPin, motor.pwm);
 }
 
 // Define a function to update the motor positions
@@ -462,6 +462,10 @@ void loop()
   //   motor3.max_pwm = 200;
   // }
 
+
+// ############################################################################################################################
+
+// ############################################################################################################################
   if (motor1.rpm != 0.0)
   {
     if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
@@ -490,9 +494,9 @@ void loop()
     }
     else if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == HIGH)
     {
-      PID_KP1 = 25.0;
-      motor1.max_pwm = 220;
-      motor3.max_pwm = 200;      
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 174;
+      motor3.max_pwm = 200;     
     }
     else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == HIGH)
     {
@@ -549,7 +553,7 @@ void loop()
     motor2.max_pwm = 200;
     motor3.max_pwm = 200;
   }
-
+// ############################################################################################################################
     
   currentTime = millis(); // used to keep track of time passed to update the target position.
 
