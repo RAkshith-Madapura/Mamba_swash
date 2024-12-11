@@ -39,14 +39,16 @@ struct Motor {
   float max_pwm;
   bool direction;
 
-  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0), max_pwm(0.0), direction(LOW) {}
+  Motor() : encoderValue(0), currentPosition(0.0), lastPostion(0.0), targetPosition(0.0), error(0.0), prevError(0.0), position_error(0.0), integral(0.0), 
+            derivative(0.0), pwm(0.0), lastTime(0), rpm(0.0), lastDerivative(0.0), deltaP(0.0), max_pwm_Clockwise(0), max_pwm_CounterClockwise(0), 
+            max_pwm(0.0), direction(LOW) {}
 };
 
 // #############################################################################################################################
 // Define constants
 // #############################################################################################################################
 
-const int UPDATE_INTERVAL = 5000; // 5 seconds
+const int UPDATE_INTERVAL = 3000; // 5 seconds
 const float LINES_PER_REVOLUTION = 52.0;  //  do not change
 const float MOTOR_GEAR_RATIO = 174;       //  do not change
 const float RING_GEAR_RATIO = 4;          //  do not change
@@ -94,7 +96,7 @@ float motor_1_target = 0.0;
 float motor_2_target = 0.0;
 float motor_3_target = 0.0;
 
-char last_user_input;
+String last_user_input = "x";
 
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
@@ -176,40 +178,6 @@ float Target_positions[5][3] = {
 //     {0.0, 0.0, -270.0},  // Position 4 (D)
 //     {0.0, 0.0, 90.0},   // Position 5 (X)
 //     {0.0, 0.0 ,180.0},
-// };
-
-// float Target_positions[10][3] = {
-//     {0.0, 0.0, 0.0},         // Position 1 (A)
-//     {0.0, -180.0, 180.0},    // Position 2 (B)
-//     {90.0, -180.0, 90.0},    // Position 3 (C)
-//     {180.0, -180.0, 0.0},    // Position 4 (D)
-//     {270.0, -180.0, -90.0},  // Position 5 (X)
-//     {360.0, -180.0, -180.0},
-//     {270.0, -180.0, -90.0},
-//     {180.0, -180.0, 0.0}, 
-//     {90.0, -180.0, 90.0},
-//     {0.0, -180.0 ,180.0},
-// };
-
-// float Target_positions[10][3] = {
-//     {0.0,      0.0,   0.0},         // Position 1 (A)
-//     {0.0,   -180.0, 180.0},    // Position 2 (B)
-//     {135.0, -180.0,  45.0},    // Position 3 (C)
-//     {150.0, -180.0,  30.0},    // Position 4 (D)
-//     {180.0, -180.0,   0.0},  // Position 5 (X)
-//     {210,  -180.0,  -30.0},
-//     {270.0, -180.0, -90.0},
-//     {180.0, -180.0, 0.0}, 
-//     {90.0, -180.0, 90.0},
-//     {0.0, -180.0 ,180.0},
-// };
-
-// // Define the fixed positions for motor 2 and 3
-// float Target_positions[4][3] = {
-//     {0.0, 0.0, 0.0},   
-//     {0.0, 180.0, -180.0},   
-//     {0.0, 0.0, 0.0},
-//     {0.0, -180.0 ,180.0},
 // };
 
 int Number_of_positions = sizeof(Target_positions) / sizeof(Target_positions[0]);
@@ -477,7 +445,7 @@ void Print_values()
 
   Serial.print(">PWM 3: ");
   Serial.println(motor3.pwm);
-  
+
   Serial.print(">RPM of motor 1:");
   Serial.println(motor1.rpm);
 
@@ -566,42 +534,120 @@ void loop()
     Print_values();
 
     Serial.println("Enter the target position");
+    // if(Serial.available())
+    // {
+    //   char UserInput = Serial.read();
+    //   if(UserInput == 'x')
+    //   {
+    //     motor_1_target = Target_positions[0][0];
+    //     motor_2_target = Target_positions[0][1];
+    //     motor_3_target = Target_positions[0][2];
+    //   }
+    //   else if(UserInput == 'a')
+    //   {
+    //     motor_1_target = Target_positions[1][0];
+    //     motor_2_target = Target_positions[1][1];
+    //     motor_3_target = Target_positions[1][2];
+    //   }
+    //   else if(UserInput == 'b')
+    //   {
+    //     motor_1_target = Target_positions[2][0];
+    //     motor_2_target = Target_positions[2][1];
+    //     motor_3_target = Target_positions[2][2];
+    //   }
+    //   else if(UserInput == 'c')
+    //   {
+    //     motor_1_target = Target_positions[3][0];
+    //     motor_2_target = Target_positions[3][1];
+    //     motor_3_target = Target_positions[3][2];
+    //   }
+    //   else if(UserInput == 'd')
+    //   {
+    //     motor_1_target = Target_positions[4][0];
+    //     motor_2_target = Target_positions[4][1];
+    //     motor_3_target = Target_positions[4][2];
+    //   }
+    //   lastUpdateTime = currentTime; // Reset the last update time
+    //   last_user_input = UserInput; // store the last user input 
+    // }
+
     if(Serial.available())
     {
-      char UserInput = Serial.read();
-      if(UserInput == 'x')
+      String UserInput = Serial.readStringUntil('\n');
+      UserInput.trim();
+      Serial.print("Recieved input: ");
+      Serial.println(UserInput);
+      if(UserInput == "x")
       {
-        motor_1_target = Target_positions[0][0];
-        motor_2_target = Target_positions[0][1];
-        motor_3_target = Target_positions[0][2];
+        if(last_user_input == "b")
+        {
+          motor_1_target = Target_positions[0][0];
+          motor_2_target = Target_positions[0][1];
+          motor_3_target = Target_positions[0][2];
+          // add a pwm or pid logic
+        }
+        else if(last_user_input == "d")
+        {
+          motor_1_target = Target_positions[0][0];
+          motor_2_target = Target_positions[0][1];
+          motor_3_target = Target_positions[0][2];
+          // add a pwm or pid logic
+        }
+        else
+        {
+          motor_1_target = Target_positions[0][0];
+          motor_2_target = Target_positions[0][1];
+          motor_3_target = Target_positions[0][2];
+        }
       }
-      else if(UserInput == 'a')
+      else if(UserInput == "a")
       {
-        motor_1_target = Target_positions[1][0];
-        motor_2_target = Target_positions[1][1];
-        motor_3_target = Target_positions[1][2];
+          motor_1_target = Target_positions[1][0];
+          motor_2_target = Target_positions[1][1];
+          motor_3_target = Target_positions[1][2];
       }
-      else if(UserInput == 'b')
+      else if(UserInput == "b")
       {
-        motor_1_target = Target_positions[2][0];
-        motor_2_target = Target_positions[2][1];
-        motor_3_target = Target_positions[2][2];
+        if(last_user_input == "x")
+        {
+          motor_1_target = Target_positions[2][0];
+          motor_2_target = Target_positions[2][1];
+          motor_3_target = Target_positions[2][2];
+          // add a pwm logic
+        }
+        else 
+        {
+          motor_1_target = Target_positions[2][0];
+          motor_2_target = Target_positions[2][1];
+          motor_3_target = Target_positions[2][2];
+        }
       }
-      else if(UserInput == 'c')
+      else if(UserInput == "c")
       {
         motor_1_target = Target_positions[3][0];
         motor_2_target = Target_positions[3][1];
         motor_3_target = Target_positions[3][2];
       }
-      else if(UserInput == 'd')
+      else if(UserInput == "d")
       {
-        motor_1_target = Target_positions[4][0];
-        motor_2_target = Target_positions[4][1];
-        motor_3_target = Target_positions[4][2];
+        if(last_user_input == "x")
+        {
+          motor_1_target = Target_positions[4][0];
+          motor_2_target = Target_positions[4][1];
+          motor_3_target = Target_positions[4][2];
+          // add a pwm or pid logic
+        }
+        else 
+        {
+          motor_1_target = Target_positions[4][0];
+          motor_2_target = Target_positions[4][1];
+          motor_3_target = Target_positions[4][2];
+        }
       }
-      lastUpdateTime = currentTime; // Reset the last update time
       last_user_input = UserInput;
+      lastUpdateTime = currentTime;
     }
+    // lastUpdateTime = currentTime;
   }
 
   Print_values(); 
