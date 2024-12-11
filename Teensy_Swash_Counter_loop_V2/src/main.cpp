@@ -94,6 +94,8 @@ float motor_1_target = 0.0;
 float motor_2_target = 0.0;
 float motor_3_target = 0.0;
 
+char last_user_input;
+
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
 // #############################################################################################################################
@@ -363,52 +365,9 @@ long readCounter(int csPin, Motor& motor)
   return counterValue;
 }
 
-// #############################################################################################################################
-// Main program
-// #############################################################################################################################
-
-void setup()
+void define_max_pwm()
 {
-    // Initialize serial communication for debugging
-  Serial.begin(115200);
-  
-  // Initialize SPI communication
-  SPI.begin();
-  
-  // Initialize Chip Select pins for each counter
-  pinMode(CS_PIN_1, OUTPUT);
-  pinMode(CS_PIN_2, OUTPUT);
-  pinMode(CS_PIN_3, OUTPUT);
-  
-  // Deselect all counters initially
-  digitalWrite(CS_PIN_1, HIGH);
-  digitalWrite(CS_PIN_2, HIGH);
-  digitalWrite(CS_PIN_3, HIGH);
-
-  // Initialize all counters with the desired configuration
-  initCounter(CS_PIN_1);
-  initCounter(CS_PIN_2);
-  initCounter(CS_PIN_3);
-
-  pinMode(pwmPin1, OUTPUT);
-  pinMode(dirPin1, OUTPUT);
-  pinMode(pwmPin2, OUTPUT);
-  pinMode(dirPin2, OUTPUT);
-  pinMode(pwmPin3, OUTPUT);
-  pinMode(dirPin3, OUTPUT);
-
-  runMotor(motor1, dirPin1, pwmPin1);
-  runMotor(motor2, dirPin2, pwmPin2);
-  runMotor(motor3, dirPin3, pwmPin3);
-}
-
-void loop()
-{
-  motor1.max_pwm = 200;
-  motor2.max_pwm = 200;
-  motor3.max_pwm = 200;
-
-  // this section defines different max pwm values for each motor at different positions 
+    // this section defines different max pwm values for each motor at different positions 
   if (motor1.rpm != 0.0)
   {
     if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
@@ -496,7 +455,89 @@ void loop()
     motor2.max_pwm = 200;
     motor3.max_pwm = 200;
   }
-    
+}
+
+void Print_values()
+{
+  // Print debug information
+  Serial.print(">motor 1: ");
+  Serial.println(motor1.currentPosition);
+
+  Serial.print(">motor 2: ");
+  Serial.println(motor2.currentPosition);
+
+  Serial.print(">motor 3: ");
+  Serial.println(motor3.currentPosition);
+
+  Serial.print(">PWM 1: ");
+  Serial.println(motor1.pwm);
+
+  Serial.print(">PWM 2: ");
+  Serial.println(motor2.pwm);
+
+  Serial.print(">PWM 3: ");
+  Serial.println(motor3.pwm);
+  
+  Serial.print(">RPM of motor 1:");
+  Serial.println(motor1.rpm);
+
+  Serial.print(">RPM of motor 2:");
+  Serial.println(motor2.rpm);
+
+  Serial.print(">RPM of motor 3:");
+  Serial.println(motor3.rpm);
+
+  Serial.print(">Target index:");
+  Serial.println(Target_position_Index);
+}
+
+// #############################################################################################################################
+// Main program
+// #############################################################################################################################
+
+void setup()
+{
+    // Initialize serial communication for debugging
+  Serial.begin(115200);
+  
+  // Initialize SPI communication
+  SPI.begin();
+  
+  // Initialize Chip Select pins for each counter
+  pinMode(CS_PIN_1, OUTPUT);
+  pinMode(CS_PIN_2, OUTPUT);
+  pinMode(CS_PIN_3, OUTPUT);
+  
+  // Deselect all counters initially
+  digitalWrite(CS_PIN_1, HIGH);
+  digitalWrite(CS_PIN_2, HIGH);
+  digitalWrite(CS_PIN_3, HIGH);
+
+  // Initialize all counters with the desired configuration
+  initCounter(CS_PIN_1);
+  initCounter(CS_PIN_2);
+  initCounter(CS_PIN_3);
+
+  pinMode(pwmPin1, OUTPUT);
+  pinMode(dirPin1, OUTPUT);
+  pinMode(pwmPin2, OUTPUT);
+  pinMode(dirPin2, OUTPUT);
+  pinMode(pwmPin3, OUTPUT);
+  pinMode(dirPin3, OUTPUT);
+
+  runMotor(motor1, dirPin1, pwmPin1);
+  runMotor(motor2, dirPin2, pwmPin2);
+  runMotor(motor3, dirPin3, pwmPin3);
+}
+
+void loop()
+{
+  motor1.max_pwm = 200;
+  motor2.max_pwm = 200;
+  motor3.max_pwm = 200;
+  
+  define_max_pwm();
+
   currentTime = millis(); // used to keep track of time passed to update the target position.
 
   // reads the individual counter values and
@@ -522,90 +563,48 @@ void loop()
   // Check if interval has passed
   if (currentTime - lastUpdateTime >= UPDATE_INTERVAL)
   {
-    // Target_position_Index++; // updates the target position after interval is up
-    // if (Target_position_Index >= Number_of_positions)
-    // {
-    //   Target_position_Index = 0; // Loop back to the first position set
-    // }
-    // lastUpdateTime = currentTime; // Reset the last update time
+    Print_values();
 
-    Serial.print("Enter the target position");
-    while(Serial.available() == 0)
+    Serial.println("Enter the target position");
+    if(Serial.available())
     {
-
-    }
-    char UserInput = Serial.read();
-    if(UserInput == 'x')
-    {
-      motor_1_target = Target_positions[0][0];
-      motor_2_target = Target_positions[0][1];
-      motor_3_target = Target_positions[0][2];
-    }
-    else if(UserInput == 'a')
-    {
-      motor_1_target = Target_positions[1][0];
-      motor_2_target = Target_positions[1][1];
-      motor_3_target = Target_positions[1][2];
-    }
-    else if(UserInput == 'b')
-    {
-      motor_1_target = Target_positions[2][0];
-      motor_2_target = Target_positions[2][1];
-      motor_3_target = Target_positions[2][2];
-    }
-    else if(UserInput == 'c')
-    {
-      motor_1_target = Target_positions[3][0];
-      motor_2_target = Target_positions[3][1];
-      motor_3_target = Target_positions[3][2];
-    }
-    else if(UserInput == 'd')
-    {
-      motor_1_target = Target_positions[4][0];
-      motor_2_target = Target_positions[4][1];
-      motor_3_target = Target_positions[4][2];
+      char UserInput = Serial.read();
+      if(UserInput == 'x')
+      {
+        motor_1_target = Target_positions[0][0];
+        motor_2_target = Target_positions[0][1];
+        motor_3_target = Target_positions[0][2];
+      }
+      else if(UserInput == 'a')
+      {
+        motor_1_target = Target_positions[1][0];
+        motor_2_target = Target_positions[1][1];
+        motor_3_target = Target_positions[1][2];
+      }
+      else if(UserInput == 'b')
+      {
+        motor_1_target = Target_positions[2][0];
+        motor_2_target = Target_positions[2][1];
+        motor_3_target = Target_positions[2][2];
+      }
+      else if(UserInput == 'c')
+      {
+        motor_1_target = Target_positions[3][0];
+        motor_2_target = Target_positions[3][1];
+        motor_3_target = Target_positions[3][2];
+      }
+      else if(UserInput == 'd')
+      {
+        motor_1_target = Target_positions[4][0];
+        motor_2_target = Target_positions[4][1];
+        motor_3_target = Target_positions[4][2];
+      }
+      lastUpdateTime = currentTime; // Reset the last update time
+      last_user_input = UserInput;
     }
   }
 
-  // Print debug information
-  Serial.print(">motor 1: ");
-  Serial.println(motor1.currentPosition);
-
-  Serial.print(">motor 2: ");
-  Serial.println(motor2.currentPosition);
-
-  Serial.print(">motor 3: ");
-  Serial.println(motor3.currentPosition);
-
-  Serial.print(">PWM 1: ");
-  Serial.println(motor1.pwm);
-
-  Serial.print(">PWM 2: ");
-  Serial.println(motor2.pwm);
-
-  Serial.print(">PWM 3: ");
-  Serial.println(motor3.pwm);
-
-  // Serial.print(">motor 1 deltap: ");
-  // Serial.println(motor1.deltaP);
-
-  // Serial.print(">motor 2 deltap: ");
-  // Serial.println(motor2.deltaP);
-
-  // Serial.print(">motor 3 deltap: ");
-  // Serial.println(motor3.deltaP);
-
-  Serial.print(">RPM of motor 1:");
-  Serial.println(motor1.rpm);
-
-  Serial.print(">RPM of motor 2:");
-  Serial.println(motor2.rpm);
-
-  Serial.print(">RPM of motor 3:");
-  Serial.println(motor3.rpm);
-
-  Serial.print(">Target index:");
-  Serial.println(Target_position_Index);
+  Print_values(); 
 
   delay(20);
 }
