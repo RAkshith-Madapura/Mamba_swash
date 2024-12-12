@@ -98,6 +98,9 @@ float motor_3_target = 0.0;
 
 String last_user_input = "x";
 
+bool intermediateStepActive = false;
+String finalTarget = "";  // to hold the final target position after intermediate
+
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
 // #############################################################################################################################
@@ -333,6 +336,60 @@ long readCounter(int csPin, Motor& motor)
   return counterValue;
 }
 
+void readAndUpdateMotorPositions() {
+    motor1.encoderValue = readCounter(CS_PIN_1, motor1);
+    motor2.encoderValue = readCounter(CS_PIN_2, motor2);
+    motor3.encoderValue = readCounter(CS_PIN_3, motor3);
+    updateMotorPositions(motor1, motor2, motor3);
+}
+
+void applyPIDControl() {
+    // Calculate PID outputs for each motor
+    motor1.pwm = calculatePID(motor1, motor_1_target, millis(), PID_KP1, PID_KI1, PID_KD1);
+    motor2.pwm = calculatePID(motor2, motor_2_target, millis(), PID_KP2, PID_KI2, PID_KD2);
+    motor3.pwm = calculatePID(motor3, motor_3_target, millis(), PID_KP3, PID_KI3, PID_KD3);
+
+    // Run the motors
+    runMotor(motor1, dirPin1, pwmPin1);
+    runMotor(motor2, dirPin2, pwmPin2);
+    runMotor(motor3, dirPin3, pwmPin3);
+}
+
+void updateTargetPosition(String userInput) {
+    if (!intermediateStepActive && ((last_user_input == "b" && userInput == "x") || (last_user_input == "x" && userInput == "b"))) 
+    {
+      // Set target to intermediate step first
+      motor_1_target = Target_positions[1][0];  // 'a' as the intermediate
+      motor_2_target = Target_positions[1][1];
+      motor_3_target = Target_positions[1][2];
+      finalTarget = userInput;  // Set the final target to be transitioned after intermediate
+      intermediateStepActive = true;  // Flag that an intermediate step is active
+    } 
+    else if (!intermediateStepActive && ((last_user_input == "d" && userInput == "x") || (last_user_input == "x" && userInput == "d")))
+    {
+      // Set target to intermediate step first
+      motor_1_target = Target_positions[3][0];  // 'a' as the intermediate
+      motor_2_target = Target_positions[3][1];
+      motor_3_target = Target_positions[3][2];
+      finalTarget = userInput;  // Set the final target to be transitioned after intermediate
+      intermediateStepActive = true;  // Flag that an intermediate step is active
+    }
+    else 
+    {
+      // Direct or final transition to the target
+      int index = userInput == "x" ? 0 :
+                  userInput == "a" ? 1 :
+                  userInput == "b" ? 2 :
+                  userInput == "c" ? 3 : 4;
+      motor_1_target = Target_positions[index][0];
+      motor_2_target = Target_positions[index][1];
+      motor_3_target = Target_positions[index][2];
+      intermediateStepActive = false;  // No intermediate step active
+      finalTarget = "";  // Clear the final target as we are directly setting it
+    }
+    last_user_input = userInput;  // Update last input to the new user input
+}
+
 void define_max_pwm()
 {
     // this section defines different max pwm values for each motor at different positions 
@@ -455,8 +512,8 @@ void Print_values()
   Serial.print(">RPM of motor 3:");
   Serial.println(motor3.rpm);
 
-  Serial.print(">Target index:");
-  Serial.println(Target_position_Index);
+  // Serial.print(">Target index:");
+  // Serial.println(Target_position_Index);
 }
 
 // #############################################################################################################################
@@ -498,159 +555,191 @@ void setup()
   runMotor(motor3, dirPin3, pwmPin3);
 }
 
-void loop()
-{
-  motor1.max_pwm = 200;
-  motor2.max_pwm = 200;
-  motor3.max_pwm = 200;
+// void loop()
+// {
+//   motor1.max_pwm = 200;
+//   motor2.max_pwm = 200;
+//   motor3.max_pwm = 200;
   
-  define_max_pwm();
+//   define_max_pwm();
 
-  currentTime = millis(); // used to keep track of time passed to update the target position.
+//   currentTime = millis(); // used to keep track of time passed to update the target position.
 
-  // reads the individual counter values and
-  motor1.encoderValue = readCounter(CS_PIN_1, motor1);
-  long currentTime1 = millis();
-  motor2.encoderValue = readCounter(CS_PIN_2, motor2);
-  long currentTime2 = millis();
-  motor3.encoderValue = readCounter(CS_PIN_3, motor3);
-  long currentTime3 = millis();
+//   // reads the individual counter values and
+//   motor1.encoderValue = readCounter(CS_PIN_1, motor1);
+//   long currentTime1 = millis();
+//   motor2.encoderValue = readCounter(CS_PIN_2, motor2);
+//   long currentTime2 = millis();
+//   motor3.encoderValue = readCounter(CS_PIN_3, motor3);
+//   long currentTime3 = millis();
 
-  updateMotorPositions(motor1, motor2, motor3);
+//   updateMotorPositions(motor1, motor2, motor3);
 
-  // Calculate PID outputs for each motor
-  motor1.pwm = calculatePID(motor1, motor_1_target, currentTime1, PID_KP1, PID_KI1, PID_KD1);
-  motor2.pwm = calculatePID(motor2, motor_2_target, currentTime2, PID_KP2, PID_KI2, PID_KD2);
-  motor3.pwm = calculatePID(motor3, motor_3_target, currentTime3, PID_KP3, PID_KI3, PID_KD3);
+//   // Calculate PID outputs for each motor
+//   motor1.pwm = calculatePID(motor1, motor_1_target, currentTime1, PID_KP1, PID_KI1, PID_KD1);
+//   motor2.pwm = calculatePID(motor2, motor_2_target, currentTime2, PID_KP2, PID_KI2, PID_KD2);
+//   motor3.pwm = calculatePID(motor3, motor_3_target, currentTime3, PID_KP3, PID_KI3, PID_KD3);
 
-  // Run the motors
-  runMotor(motor1, dirPin1, pwmPin1);
-  runMotor(motor2, dirPin2, pwmPin2);
-  runMotor(motor3, dirPin3, pwmPin3);
+//   // Run the motors
+//   runMotor(motor1, dirPin1, pwmPin1);
+//   runMotor(motor2, dirPin2, pwmPin2);
+//   runMotor(motor3, dirPin3, pwmPin3);
 
-  // Check if interval has passed
-  if (currentTime - lastUpdateTime >= UPDATE_INTERVAL)
-  {
-    Print_values();
+//   // Check if interval has passed
+//   if (currentTime - lastUpdateTime >= UPDATE_INTERVAL)
+//   {
+//     Print_values();
 
-    Serial.println("Enter the target position");
-    // if(Serial.available())
-    // {
-    //   char UserInput = Serial.read();
-    //   if(UserInput == 'x')
-    //   {
-    //     motor_1_target = Target_positions[0][0];
-    //     motor_2_target = Target_positions[0][1];
-    //     motor_3_target = Target_positions[0][2];
-    //   }
-    //   else if(UserInput == 'a')
-    //   {
-    //     motor_1_target = Target_positions[1][0];
-    //     motor_2_target = Target_positions[1][1];
-    //     motor_3_target = Target_positions[1][2];
-    //   }
-    //   else if(UserInput == 'b')
-    //   {
-    //     motor_1_target = Target_positions[2][0];
-    //     motor_2_target = Target_positions[2][1];
-    //     motor_3_target = Target_positions[2][2];
-    //   }
-    //   else if(UserInput == 'c')
-    //   {
-    //     motor_1_target = Target_positions[3][0];
-    //     motor_2_target = Target_positions[3][1];
-    //     motor_3_target = Target_positions[3][2];
-    //   }
-    //   else if(UserInput == 'd')
-    //   {
-    //     motor_1_target = Target_positions[4][0];
-    //     motor_2_target = Target_positions[4][1];
-    //     motor_3_target = Target_positions[4][2];
-    //   }
-    //   lastUpdateTime = currentTime; // Reset the last update time
-    //   last_user_input = UserInput; // store the last user input 
-    // }
+//     Serial.println("Enter the target position");
+//     // if(Serial.available())
+//     // {
+//     //   char UserInput = Serial.read();
+//     //   if(UserInput == 'x')
+//     //   {
+//     //     motor_1_target = Target_positions[0][0];
+//     //     motor_2_target = Target_positions[0][1];
+//     //     motor_3_target = Target_positions[0][2];
+//     //   }
+//     //   else if(UserInput == 'a')
+//     //   {
+//     //     motor_1_target = Target_positions[1][0];
+//     //     motor_2_target = Target_positions[1][1];
+//     //     motor_3_target = Target_positions[1][2];
+//     //   }
+//     //   else if(UserInput == 'b')
+//     //   {
+//     //     motor_1_target = Target_positions[2][0];
+//     //     motor_2_target = Target_positions[2][1];
+//     //     motor_3_target = Target_positions[2][2];
+//     //   }
+//     //   else if(UserInput == 'c')
+//     //   {
+//     //     motor_1_target = Target_positions[3][0];
+//     //     motor_2_target = Target_positions[3][1];
+//     //     motor_3_target = Target_positions[3][2];
+//     //   }
+//     //   else if(UserInput == 'd')
+//     //   {
+//     //     motor_1_target = Target_positions[4][0];
+//     //     motor_2_target = Target_positions[4][1];
+//     //     motor_3_target = Target_positions[4][2];
+//     //   }
+//     //   lastUpdateTime = currentTime; // Reset the last update time
+//     //   last_user_input = UserInput; // store the last user input 
+//     // }
 
-    if(Serial.available())
-    {
-      String UserInput = Serial.readStringUntil('\n');
-      UserInput.trim();
-      Serial.print("Recieved input: ");
-      Serial.println(UserInput);
-      if(UserInput == "x")
-      {
-        if(last_user_input == "b")
-        {
-          motor_1_target = Target_positions[0][0];
-          motor_2_target = Target_positions[0][1];
-          motor_3_target = Target_positions[0][2];
-          // add a pwm or pid logic
-        }
-        else if(last_user_input == "d")
-        {
-          motor_1_target = Target_positions[0][0];
-          motor_2_target = Target_positions[0][1];
-          motor_3_target = Target_positions[0][2];
-          // add a pwm or pid logic
-        }
-        else
-        {
-          motor_1_target = Target_positions[0][0];
-          motor_2_target = Target_positions[0][1];
-          motor_3_target = Target_positions[0][2];
-        }
-      }
-      else if(UserInput == "a")
-      {
-          motor_1_target = Target_positions[1][0];
-          motor_2_target = Target_positions[1][1];
-          motor_3_target = Target_positions[1][2];
-      }
-      else if(UserInput == "b")
-      {
-        if(last_user_input == "x")
-        {
-          motor_1_target = Target_positions[2][0];
-          motor_2_target = Target_positions[2][1];
-          motor_3_target = Target_positions[2][2];
-          // add a pwm logic
-        }
-        else 
-        {
-          motor_1_target = Target_positions[2][0];
-          motor_2_target = Target_positions[2][1];
-          motor_3_target = Target_positions[2][2];
-        }
-      }
-      else if(UserInput == "c")
-      {
-        motor_1_target = Target_positions[3][0];
-        motor_2_target = Target_positions[3][1];
-        motor_3_target = Target_positions[3][2];
-      }
-      else if(UserInput == "d")
-      {
-        if(last_user_input == "x")
-        {
-          motor_1_target = Target_positions[4][0];
-          motor_2_target = Target_positions[4][1];
-          motor_3_target = Target_positions[4][2];
-          // add a pwm or pid logic
-        }
-        else 
-        {
-          motor_1_target = Target_positions[4][0];
-          motor_2_target = Target_positions[4][1];
-          motor_3_target = Target_positions[4][2];
-        }
-      }
-      last_user_input = UserInput;
-      lastUpdateTime = currentTime;
+//     if(Serial.available())
+//     {
+//       String UserInput = Serial.readStringUntil('\n');
+//       UserInput.trim();
+//       Serial.print("Recieved input: ");
+//       Serial.println(UserInput);
+//       if(UserInput == "x")
+//       {
+//         if(last_user_input == "b")
+//         {
+//           motor_1_target = Target_positions[0][0];
+//           motor_2_target = Target_positions[0][1];
+//           motor_3_target = Target_positions[0][2];
+//           // add a pwm or pid logic
+//         }
+//         else if(last_user_input == "d")
+//         {
+//           motor_1_target = Target_positions[0][0];
+//           motor_2_target = Target_positions[0][1];
+//           motor_3_target = Target_positions[0][2];
+//           // add a pwm or pid logic
+//         }
+//         else
+//         {
+//           motor_1_target = Target_positions[0][0];
+//           motor_2_target = Target_positions[0][1];
+//           motor_3_target = Target_positions[0][2];
+//         }
+//       }
+//       else if(UserInput == "a")
+//       {
+//           motor_1_target = Target_positions[1][0];
+//           motor_2_target = Target_positions[1][1];
+//           motor_3_target = Target_positions[1][2];
+//       }
+//       else if(UserInput == "b")
+//       {
+//         if(last_user_input == "x")
+//         {
+//           motor_1_target = Target_positions[2][0];
+//           motor_2_target = Target_positions[2][1];
+//           motor_3_target = Target_positions[2][2];
+//           // add a pwm logic
+//         }
+//         else 
+//         {
+//           motor_1_target = Target_positions[2][0];
+//           motor_2_target = Target_positions[2][1];
+//           motor_3_target = Target_positions[2][2];
+//         }
+//       }
+//       else if(UserInput == "c")
+//       {
+//         motor_1_target = Target_positions[3][0];
+//         motor_2_target = Target_positions[3][1];
+//         motor_3_target = Target_positions[3][2];
+//       }
+//       else if(UserInput == "d")
+//       {
+//         if(last_user_input == "x")
+//         {
+//           motor_1_target = Target_positions[4][0];
+//           motor_2_target = Target_positions[4][1];
+//           motor_3_target = Target_positions[4][2];
+//           // add a pwm or pid logic
+//         }
+//         else 
+//         {
+//           motor_1_target = Target_positions[4][0];
+//           motor_2_target = Target_positions[4][1];
+//           motor_3_target = Target_positions[4][2];
+//         }
+//       }
+//       last_user_input = UserInput;
+//       lastUpdateTime = currentTime;
+//     }
+//     // lastUpdateTime = currentTime;
+//   }
+
+//   Print_values(); 
+
+//   delay(20);
+// }
+
+void loop() {
+    currentTime = millis(); // Get the current time
+
+    define_max_pwm();
+
+    readAndUpdateMotorPositions();
+
+    // Check if interval has passed or intermediate step is completed
+    if (intermediateStepActive && abs(motor_1_target - motor1.currentPosition) < 1 && 
+        abs(motor_2_target - motor2.currentPosition) < 1 &&
+        abs(motor_3_target - motor3.currentPosition) < 1) {
+        // If motors have reached the intermediate target, move to the final target
+        updateTargetPosition(finalTarget);  // This will set the motors to the final target
     }
-    // lastUpdateTime = currentTime;
-  }
+    
+    if (currentTime - lastUpdateTime >= UPDATE_INTERVAL) {
+        Serial.println("Enter the target position");
+        if (Serial.available()) {
+            String UserInput = Serial.readStringUntil('\n');
+            UserInput.trim();
+            Serial.print("Received input: ");
+            Serial.println(UserInput);
+            updateTargetPosition(UserInput);
+            lastUpdateTime = currentTime;
+        }
+    }
 
-  Print_values(); 
-
-  delay(20);
+    applyPIDControl();
+    Print_values();
+    delay(20);
 }
