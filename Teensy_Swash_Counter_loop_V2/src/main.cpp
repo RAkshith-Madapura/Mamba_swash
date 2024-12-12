@@ -101,6 +101,9 @@ String last_user_input = "x";
 bool intermediateStepActive = false;
 String finalTarget = "";  // to hold the final target position after intermediate
 
+unsigned long intermediateStepTime = 0; // Time when the intermediate step was set
+const unsigned long intermediateStepDuration = 1000; // 1 second for intermediate step
+
 // #############################################################################################################################
 // target positions for each motor which updates after a time interval
 // #############################################################################################################################
@@ -355,39 +358,93 @@ void applyPIDControl() {
     runMotor(motor3, dirPin3, pwmPin3);
 }
 
+// this will update the intermidiate position by checking position error
+// void updateTargetPosition(String userInput) {
+//     if (!intermediateStepActive && ((last_user_input == "b" && userInput == "x") || (last_user_input == "x" && userInput == "b"))) 
+//     {
+//       // Set target to intermediate step first
+//       motor_1_target = Target_positions[1][0];  // 'a' as the intermediate
+//       motor_2_target = Target_positions[1][1];
+//       motor_3_target = Target_positions[1][2];
+//       finalTarget = userInput;  // Set the final target to be transitioned after intermediate
+//       intermediateStepActive = true;  // Flag that an intermediate step is active
+//     } 
+//     else if (!intermediateStepActive && ((last_user_input == "d" && userInput == "x") || (last_user_input == "x" && userInput == "d")))
+//     {
+//       // Set target to intermediate step first
+//       motor_1_target = Target_positions[3][0];  // 'a' as the intermediate
+//       motor_2_target = Target_positions[3][1];
+//       motor_3_target = Target_positions[3][2];
+//       finalTarget = userInput;  // Set the final target to be transitioned after intermediate
+//       intermediateStepActive = true;  // Flag that an intermediate step is active
+//     }
+//     else 
+//     {
+//       // Direct or final transition to the target
+//       int index = userInput == "x" ? 0 :
+//                   userInput == "a" ? 1 :
+//                   userInput == "b" ? 2 :
+//                   userInput == "c" ? 3 : 4;
+//       motor_1_target = Target_positions[index][0];
+//       motor_2_target = Target_positions[index][1];
+//       motor_3_target = Target_positions[index][2];
+//       intermediateStepActive = false;  // No intermediate step active
+//       finalTarget = "";  // Clear the final target as we are directly setting it
+//     }
+//     last_user_input = userInput;  // Update last input to the new user input
+// }
+
+// this will update the intermidiate and final target time based
 void updateTargetPosition(String userInput) {
-    if (!intermediateStepActive && ((last_user_input == "b" && userInput == "x") || (last_user_input == "x" && userInput == "b"))) 
-    {
-      // Set target to intermediate step first
-      motor_1_target = Target_positions[1][0];  // 'a' as the intermediate
-      motor_2_target = Target_positions[1][1];
-      motor_3_target = Target_positions[1][2];
-      finalTarget = userInput;  // Set the final target to be transitioned after intermediate
-      intermediateStepActive = true;  // Flag that an intermediate step is active
-    } 
-    else if (!intermediateStepActive && ((last_user_input == "d" && userInput == "x") || (last_user_input == "x" && userInput == "d")))
-    {
-      // Set target to intermediate step first
-      motor_1_target = Target_positions[3][0];  // 'a' as the intermediate
-      motor_2_target = Target_positions[3][1];
-      motor_3_target = Target_positions[3][2];
-      finalTarget = userInput;  // Set the final target to be transitioned after intermediate
-      intermediateStepActive = true;  // Flag that an intermediate step is active
+    unsigned long currentTime = millis();
+    
+    if (intermediateStepActive) {
+        // Check if enough time has passed since the intermediate step was set
+        if (currentTime - intermediateStepTime >= intermediateStepDuration) {
+            // Transition to the final target after the intermediate step
+            int index = finalTarget == "x" ? 0 :
+                        finalTarget == "a" ? 1 :
+                        finalTarget == "b" ? 2 :
+                        finalTarget == "c" ? 3 : 4;
+            motor_1_target = Target_positions[index][0];
+            motor_2_target = Target_positions[index][1];
+            motor_3_target = Target_positions[index][2];
+            intermediateStepActive = false; // Reset the flag
+            finalTarget = ""; // Clear the final target
+        }
+    } else {
+        // Determine the intermediate step based on the transition
+        if ((last_user_input == "x" && (userInput == "b" || userInput == "d")) ||
+            (userInput == "x" && (last_user_input == "b" || last_user_input == "d"))) {
+            intermediateStepActive = true; // Set the intermediate step flag
+            intermediateStepTime = currentTime; // Record the time the intermediate step was set
+            if (userInput == "b" || last_user_input == "b") {
+                // Use 'a' as intermediate for transitions involving 'b'
+                motor_1_target = Target_positions[1][0];
+                motor_2_target = Target_positions[1][1];
+                motor_3_target = Target_positions[1][2];
+                finalTarget = userInput; // Set 'b' as the final target
+            } else {
+                // Use 'c' as intermediate for transitions involving 'd'
+                motor_1_target = Target_positions[3][0];
+                motor_2_target = Target_positions[3][1];
+                motor_3_target = Target_positions[3][2];
+                finalTarget = userInput; // Set 'd' as the final target
+            }
+        } else {
+            // Direct transition for other cases
+            int index = userInput == "x" ? 0 :
+                        userInput == "a" ? 1 :
+                        userInput == "b" ? 2 :
+                        userInput == "c" ? 3 : 4;
+            motor_1_target = Target_positions[index][0];
+            motor_2_target = Target_positions[index][1];
+            motor_3_target = Target_positions[index][2];
+            intermediateStepActive = false; // No intermediate step active
+            finalTarget = ""; // Clear the final target
+        }
     }
-    else 
-    {
-      // Direct or final transition to the target
-      int index = userInput == "x" ? 0 :
-                  userInput == "a" ? 1 :
-                  userInput == "b" ? 2 :
-                  userInput == "c" ? 3 : 4;
-      motor_1_target = Target_positions[index][0];
-      motor_2_target = Target_positions[index][1];
-      motor_3_target = Target_positions[index][2];
-      intermediateStepActive = false;  // No intermediate step active
-      finalTarget = "";  // Clear the final target as we are directly setting it
-    }
-    last_user_input = userInput;  // Update last input to the new user input
+    last_user_input = userInput; // Update last input to the new user input
 }
 
 void define_max_pwm()
