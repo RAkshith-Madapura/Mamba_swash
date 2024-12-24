@@ -351,52 +351,9 @@ long readCounter(int csPin, Motor& motor)
   return counterValue;
 }
 
-// #############################################################################################################################
-// Main program
-// #############################################################################################################################
-
-void setup()
+void define_max_pwm()
 {
-    // Initialize serial communication for debugging
-  Serial.begin(115200);
-  
-  // Initialize SPI communication
-  SPI.begin();
-  
-  // Initialize Chip Select pins for each counter
-  pinMode(CS_PIN_1, OUTPUT);
-  pinMode(CS_PIN_2, OUTPUT);
-  pinMode(CS_PIN_3, OUTPUT);
-  
-  // Deselect all counters initially
-  digitalWrite(CS_PIN_1, HIGH);
-  digitalWrite(CS_PIN_2, HIGH);
-  digitalWrite(CS_PIN_3, HIGH);
-
-  // Initialize all counters with the desired configuration
-  initCounter(CS_PIN_1);
-  initCounter(CS_PIN_2);
-  initCounter(CS_PIN_3);
-
-  pinMode(pwmPin1, OUTPUT);
-  pinMode(dirPin1, OUTPUT);
-  pinMode(pwmPin2, OUTPUT);
-  pinMode(dirPin2, OUTPUT);
-  pinMode(pwmPin3, OUTPUT);
-  pinMode(dirPin3, OUTPUT);
-
-  runMotor(motor1, dirPin1, pwmPin1);
-  runMotor(motor2, dirPin2, pwmPin2);
-  runMotor(motor3, dirPin3, pwmPin3);
-}
-
-void loop()
-{
-  motor1.max_pwm = 200;
-  motor2.max_pwm = 200;
-  motor3.max_pwm = 200;
-
-  // this section defines different max pwm values for each motor at different positions 
+// this section defines different max pwm values for each motor at different positions 
   if (motor1.rpm != 0.0)
   {
     if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
@@ -485,40 +442,10 @@ void loop()
     motor2.max_pwm = 200;
     motor3.max_pwm = 200;
   }
-    
-  currentTime = millis(); // used to keep track of time passed to update the target position.
+}
 
-  // reads the individual counter values and
-  motor1.encoderValue = readCounter(CS_PIN_1, motor1);
-  long currentTime1 = millis();
-  motor2.encoderValue = readCounter(CS_PIN_2, motor2);
-  long currentTime2 = millis();
-  motor3.encoderValue = readCounter(CS_PIN_3, motor3);
-  long currentTime3 = millis();
-
-  updateMotorPositions(motor1, motor2, motor3);
-
-  // Calculate PID outputs for each motor
-  motor1.pwm = calculatePID(motor1, Target_positions[Target_position_Index][0], currentTime1, PID_KP1, PID_KI1, PID_KD1);
-  motor2.pwm = calculatePID(motor2, Target_positions[Target_position_Index][1], currentTime2, PID_KP2, PID_KI2, PID_KD2);
-  motor3.pwm = calculatePID(motor3, Target_positions[Target_position_Index][2], currentTime3, PID_KP3, PID_KI3, PID_KD3);
-
-  // Run the motors
-  runMotor(motor1, dirPin1, pwmPin1);
-  runMotor(motor2, dirPin2, pwmPin2);
-  runMotor(motor3, dirPin3, pwmPin3);
-
-  // Check if interval has passed
-  if (currentTime - lastUpdateTime >= UPDATE_INTERVAL)
-  {
-    Target_position_Index++; // updates the target position after interval is up
-    if (Target_position_Index >= Number_of_positions)
-    {
-      Target_position_Index = 0; // Loop back to the first position set
-    }
-    lastUpdateTime = currentTime; // Reset the last update time
-  }
-
+void Print_values()
+{
   // Print debug information
   Serial.print(">motor 1: ");
   Serial.println(motor1.currentPosition);
@@ -558,6 +485,89 @@ void loop()
 
   Serial.print(">Target index:");
   Serial.println(Target_position_Index);
+}
 
+// #############################################################################################################################
+// Main program
+// #############################################################################################################################
+
+void setup()
+{
+    // Initialize serial communication for debugging
+  Serial.begin(115200);
+  
+  // Initialize SPI communication
+  SPI.begin();
+  
+  // Initialize Chip Select pins for each counter
+  pinMode(CS_PIN_1, OUTPUT);
+  pinMode(CS_PIN_2, OUTPUT);
+  pinMode(CS_PIN_3, OUTPUT);
+  
+  // Deselect all counters initially
+  digitalWrite(CS_PIN_1, HIGH);
+  digitalWrite(CS_PIN_2, HIGH);
+  digitalWrite(CS_PIN_3, HIGH);
+
+  // Initialize all counters with the desired configuration
+  initCounter(CS_PIN_1);
+  initCounter(CS_PIN_2);
+  initCounter(CS_PIN_3);
+
+  pinMode(pwmPin1, OUTPUT);
+  pinMode(dirPin1, OUTPUT);
+  pinMode(pwmPin2, OUTPUT);
+  pinMode(dirPin2, OUTPUT);
+  pinMode(pwmPin3, OUTPUT);
+  pinMode(dirPin3, OUTPUT);
+
+  runMotor(motor1, dirPin1, pwmPin1);
+  runMotor(motor2, dirPin2, pwmPin2);
+  runMotor(motor3, dirPin3, pwmPin3);
+
+  motor1.max_pwm = 200;
+  motor2.max_pwm = 200;
+  motor3.max_pwm = 200;
+}
+
+void loop()
+{
+
+  define_max_pwm();
+  currentTime = millis(); // used to keep track of time passed to update the target position.
+
+  // reads the individual counter values and
+  motor1.encoderValue = readCounter(CS_PIN_1, motor1);
+  long currentTime1 = millis();
+  motor2.encoderValue = readCounter(CS_PIN_2, motor2);
+  long currentTime2 = millis();
+  motor3.encoderValue = readCounter(CS_PIN_3, motor3);
+  long currentTime3 = millis();
+
+  updateMotorPositions(motor1, motor2, motor3);
+
+  // Calculate PID outputs for each motor
+  motor1.pwm = calculatePID(motor1, Target_positions[Target_position_Index][0], currentTime1, PID_KP1, PID_KI1, PID_KD1);
+  motor2.pwm = calculatePID(motor2, Target_positions[Target_position_Index][1], currentTime2, PID_KP2, PID_KI2, PID_KD2);
+  motor3.pwm = calculatePID(motor3, Target_positions[Target_position_Index][2], currentTime3, PID_KP3, PID_KI3, PID_KD3);
+
+  // Run the motors
+  runMotor(motor1, dirPin1, pwmPin1);
+  runMotor(motor2, dirPin2, pwmPin2);
+  runMotor(motor3, dirPin3, pwmPin3);
+
+  // Check if interval has passed
+  if (currentTime - lastUpdateTime >= UPDATE_INTERVAL)
+  {
+    Target_position_Index++; // updates the target position after interval is up
+    if (Target_position_Index >= Number_of_positions)
+    {
+      Target_position_Index = 0; // Loop back to the first position set
+    }
+    lastUpdateTime = currentTime; // Reset the last update time
+  }
+
+  Print_values();
+  
   delay(20);
 }
