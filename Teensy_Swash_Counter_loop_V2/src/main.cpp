@@ -353,37 +353,37 @@ long readCounter(int csPin, Motor& motor)
 
 void define_max_pwm()
 {
-// this section defines different max pwm values for each motor at different positions 
+// this section defines different max pwm values for each motor at different positions (with case_without radar)
   if (motor1.rpm != 0.0)
   {
     if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
     {
       PID_KP1 = 25.0;
-      motor1.max_pwm = 228;
+      motor1.max_pwm = 230;
       motor3.max_pwm = 200;      
     }
     else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == LOW)
     {
       PID_KP1 = 17.0;
-      motor1.max_pwm = 235;
+      motor1.max_pwm = 240;
       motor3.max_pwm = 200;
     }
     else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == LOW)
     {
       PID_KP1 = 15.0;
-      motor1.max_pwm = 190;
+      motor1.max_pwm = 193;
       motor3.max_pwm = 200;
     }
     else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == LOW)
     {
       PID_KP1 = 16.0;
-      motor1.max_pwm = 182;
+      motor1.max_pwm = 184;
       motor3.max_pwm = 200;
     }
     else if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == HIGH)
     {
       PID_KP1 = 17.0;
-      motor1.max_pwm = 170;
+      motor1.max_pwm = 167;
       motor3.max_pwm = 200;     
     }
     else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == HIGH)
@@ -395,13 +395,13 @@ void define_max_pwm()
     else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == HIGH)
     {
       PID_KP1 = 17.0;
-      motor1.max_pwm = 220;
+      motor1.max_pwm = 225;
       motor3.max_pwm = 200;
     }
     else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == HIGH)
     {
       PID_KP1 = 26.0;
-      motor1.max_pwm = 200;
+      motor1.max_pwm = 205;
       motor3.max_pwm = 200;
     }
     else
@@ -418,12 +418,12 @@ void define_max_pwm()
     if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == HIGH)
     {
       PID_KP2 = 20.0;
-      motor2.max_pwm = 195;
+      motor2.max_pwm = 190;
       motor3.max_pwm = 200;
     }
     else if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == LOW)
     {
-      motor2.max_pwm = 225;
+      motor2.max_pwm = 235;
       motor3.max_pwm = 200;
     }
     else
@@ -568,6 +568,6 @@ void loop()
   }
 
   Print_values();
-  
+
   delay(20);
 }
