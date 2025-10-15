@@ -351,45 +351,138 @@ long readCounter(int csPin, Motor& motor)
   return counterValue;
 }
 
+void define_max_pwm()
+{
+// this section defines different max pwm values for each motor at different positions (with case_without radar)
+  if (motor1.rpm != 0.0)
+  {
+    if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 25.0;
+      motor1.max_pwm = 233;
+      motor3.max_pwm = 200;      
+    }
+    else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 240;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 15.0;
+      motor1.max_pwm = 193;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == LOW)
+    {
+      PID_KP1 = 16.0;
+      motor1.max_pwm = 184;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 167;
+      motor3.max_pwm = 200;     
+    }
+    else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 16.0;
+      motor1.max_pwm = 174;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 225;
+      motor3.max_pwm = 200;
+    }
+    else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == HIGH)
+    {
+      PID_KP1 = 26.0;
+      motor1.max_pwm = 205;
+      motor3.max_pwm = 200;
+    }
+    else
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 200;
+      motor2.max_pwm = 200;
+      motor3.max_pwm = 200;
+    }
+  }
+
+  else if(motor2.rpm !=0)
+  {
+    if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == HIGH)
+    {
+      PID_KP2 = 20.0;
+      motor2.max_pwm = 187;
+      motor3.max_pwm = 200;
+    }
+    else if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == LOW)
+    {
+      motor2.max_pwm = 235;
+      motor3.max_pwm = 200;
+    }
+    else
+    {
+      PID_KP1 = 17.0;
+      motor1.max_pwm = 200;
+      motor2.max_pwm = 200;
+      motor3.max_pwm = 200;
+    }
+  }
+
+  else
+  {
+    PID_KP1 = 17.0;
+    motor1.max_pwm = 200;
+    motor2.max_pwm = 200;
+    motor3.max_pwm = 200;
+  }
+}  
+
 // void define_max_pwm()
 // {
-// // this section defines different max pwm values for each motor at different positions (with case_without radar)
+// // this section defines different max pwm values for each motor at different positions (with case_with radar)
 //   if (motor1.rpm != 0.0)
 //   {
 //     if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
 //     {
-//       PID_KP1 = 25.0;
-//       motor1.max_pwm = 233;
+//       PID_KP1 = 26.5;
+//       motor1.max_pwm = 220;
 //       motor3.max_pwm = 200;      
 //     }
 //     else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == LOW)
 //     {
 //       PID_KP1 = 17.0;
-//       motor1.max_pwm = 240;
+//       motor1.max_pwm = 243;
 //       motor3.max_pwm = 200;
 //     }
 //     else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == LOW)
 //     {
-//       PID_KP1 = 15.0;
+//       PID_KP1 = 11.7;
 //       motor1.max_pwm = 193;
 //       motor3.max_pwm = 200;
 //     }
 //     else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == LOW)
 //     {
-//       PID_KP1 = 16.0;
+//       PID_KP1 = 15.8;
 //       motor1.max_pwm = 184;
 //       motor3.max_pwm = 200;
 //     }
 //     else if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == HIGH)
 //     {
-//       PID_KP1 = 17.0;
-//       motor1.max_pwm = 167;
+//       PID_KP1 = 16.0;
+//       motor1.max_pwm = 160;
 //       motor3.max_pwm = 200;     
 //     }
 //     else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == HIGH)
 //     {
-//       PID_KP1 = 16.0;
-//       motor1.max_pwm = 174;
+//       PID_KP1 = 14.0;
+//       motor1.max_pwm = 173;
 //       motor3.max_pwm = 200;
 //     }
 //     else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == HIGH)
@@ -400,7 +493,7 @@ long readCounter(int csPin, Motor& motor)
 //     }
 //     else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == HIGH)
 //     {
-//       PID_KP1 = 26.0;
+//       PID_KP1 = 27.5;
 //       motor1.max_pwm = 205;
 //       motor3.max_pwm = 200;
 //     }
@@ -417,13 +510,14 @@ long readCounter(int csPin, Motor& motor)
 //   {
 //     if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == HIGH)
 //     {
-//       PID_KP2 = 20.0;
-//       motor2.max_pwm = 187;
+//       PID_KP2 = 20.4;
+//       motor2.max_pwm = 185;
 //       motor3.max_pwm = 200;
 //     }
 //     else if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == LOW)
 //     {
-//       motor2.max_pwm = 235;
+//       PID_KP2 = 17.0;
+//       motor2.max_pwm = 225;
 //       motor3.max_pwm = 200;
 //     }
 //     else
@@ -443,100 +537,6 @@ long readCounter(int csPin, Motor& motor)
 //     motor3.max_pwm = 200;
 //   }
 // }
-
-void define_max_pwm()
-{
-// this section defines different max pwm values for each motor at different positions (with case_with radar)
-  if (motor1.rpm != 0.0)
-  {
-    if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == LOW)
-    {
-      PID_KP1 = 26.5;
-      motor1.max_pwm = 220;
-      motor3.max_pwm = 200;      
-    }
-    else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == LOW)
-    {
-      PID_KP1 = 17.0;
-      motor1.max_pwm = 243;
-      motor3.max_pwm = 200;
-    }
-    else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == LOW)
-    {
-      PID_KP1 = 11.7;
-      motor1.max_pwm = 193;
-      motor3.max_pwm = 200;
-    }
-    else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == LOW)
-    {
-      PID_KP1 = 15.8;
-      motor1.max_pwm = 184;
-      motor3.max_pwm = 200;
-    }
-    else if (motor1.lastPostion>=0.0 && motor1.lastPostion <= 90.0 && motor1.direction == HIGH)
-    {
-      PID_KP1 = 16.0;
-      motor1.max_pwm = 160;
-      motor3.max_pwm = 200;     
-    }
-    else if (motor1.lastPostion>=90.0 && motor1.lastPostion <= 180.0 && motor1.direction == HIGH)
-    {
-      PID_KP1 = 14.0;
-      motor1.max_pwm = 173;
-      motor3.max_pwm = 200;
-    }
-    else if (motor1.lastPostion>=180.0 && motor1.lastPostion <= 270.0 && motor1.direction == HIGH)
-    {
-      PID_KP1 = 17.0;
-      motor1.max_pwm = 225;
-      motor3.max_pwm = 200;
-    }
-    else if (motor1.lastPostion>=270.0 && motor1.lastPostion <= 360.0 && motor1.direction == HIGH)
-    {
-      PID_KP1 = 27.5;
-      motor1.max_pwm = 205;
-      motor3.max_pwm = 200;
-    }
-    else
-    {
-      PID_KP1 = 17.0;
-      motor1.max_pwm = 200;
-      motor2.max_pwm = 200;
-      motor3.max_pwm = 200;
-    }
-  }
-
-  else if(motor2.rpm !=0)
-  {
-    if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == HIGH)
-    {
-      PID_KP2 = 20.4;
-      motor2.max_pwm = 185;
-      motor3.max_pwm = 200;
-    }
-    else if (motor2.lastPostion<=0.0 && motor2.lastPostion >=-180.0 && motor2.direction == LOW)
-    {
-      PID_KP2 = 17.4;
-      motor2.max_pwm = 225;
-      motor3.max_pwm = 200;
-    }
-    else
-    {
-      PID_KP1 = 17.0;
-      motor1.max_pwm = 200;
-      motor2.max_pwm = 200;
-      motor3.max_pwm = 200;
-    }
-  }
-
-  else
-  {
-    PID_KP1 = 17.0;
-    motor1.max_pwm = 200;
-    motor2.max_pwm = 200;
-    motor3.max_pwm = 200;
-  }
-}
 
 void Print_values()
 {
